@@ -1,0 +1,20 @@
+# Dependencias de Node (build JS con esbuild)
+node_modules/
+
+# Source maps externos generados por esbuild (no se commitean; el navegador los
+# descarga solo con DevTools abierto). El .min.js servido en produccion no los incluye.
+*.min.js.map
+
+# Dependencias de Composer (si se instala localmente)
+vendor/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+*.swp
+*~
+
+# Cache de PHPUnit (resultados de test locales)
+.phpunit.cache/

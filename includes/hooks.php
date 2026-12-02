@@ -4,6 +4,26 @@ if ( ! defined( 'ABSPATH' ) ) { // Verifica la constante de seguridad estándar 
     exit; // Finaliza inmediatamente si no se cumple la condición de seguridad.
 }
 
+if ( ! function_exists( 'cf7_option_limiter_min_asset' ) ) {
+    /**
+     * Devuelve la URL del asset JavaScript minificado cuando está disponible y
+     * la depuración no está activa; en caso contrario retorna el archivo original.
+     *
+     * De este modo el build de producción sirve el `.min.js` (más ligero) y el
+     * desarrollo o `SCRIPT_DEBUG` siguen usando el `.js` legible.
+     *
+     * @param string $rel Nombre del archivo relativo dentro de `assets/` (p. ej. `admin.js`).
+     * @return string URL completa del asset a registrar.
+     */
+    function cf7_option_limiter_min_asset( $rel ) { // Helper que resuelve la versión minificada de un script.
+        $min_rel = preg_replace( '/\.js$/', '.min.js', $rel ); // Calcula el nombre del archivo minificado.
+        $use_min = ( ! defined( 'SCRIPT_DEBUG' ) || ! SCRIPT_DEBUG ) // Solo usa minificados fuera de modo depuración.
+            && file_exists( CF7_OPTION_LIMITER_DIR . 'assets/' . $min_rel ); // Y si el archivo minificado existe en disco.
+        $file = $use_min ? $min_rel : $rel; // Selecciona el archivo adecuado según el contexto.
+        return CF7_OPTION_LIMITER_URL . 'assets/' . $file; // Devuelve la URL absoluta del recurso.
+    }
+}
+
 // Declara la clase encargada de reunir los hooks comunes del plugin.
 class CF7_OptionLimiter_Hooks { // Define la clase que gestionará los hooks globales.
 
@@ -112,7 +132,7 @@ class CF7_OptionLimiter_Hooks { // Define la clase que gestionará los hooks glo
 
             wp_register_script( // Registra el script administrativo principal.
                 'cf7-option-limiter-admin', // Identificador único del script.
-                CF7_OPTION_LIMITER_URL . 'assets/admin.js', // URL del archivo JavaScript administrativo.
+                cf7_option_limiter_min_asset( 'admin.js' ), // URL del JavaScript (minificado en producción, original en depuración).
                 array( 'jquery' ), // Declara jQuery como dependencia para asegurar su carga previa.
                 CF7_OPTION_LIMITER_VERSION, // Utiliza la versión del plugin para sincronizar el cache busting.
                 true // Indica que el script debe cargarse al final del documento.

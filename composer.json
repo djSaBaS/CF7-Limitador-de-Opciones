@@ -2,8 +2,8 @@
     "name": "cf7/option-limiter",
     "description": "Herramientas de desarrollo para CF7 Option Limiter",
     "type": "project",
-    "require": {},
     "require-dev": {
+        "brain/monkey": "^2.6",
         "phpunit/phpunit": "^9.6"
     },
     "config": {

@@ -35,7 +35,6 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
         'previous_version', // Versión previa del plugin detectada.
         'new_version', // Nueva versión registrada tras la actualización.
         'table', // Tabla de base de datos involucrada en el evento.
-        'override', // Indicador de si la regla proviene de una excepción.
         'rows_affected', // Número de filas impactadas por la operación.
         'raw_signature', // Firma hash de los datos recibidos antes de la sanitización.
         'sanitized_signature', // Firma hash de los datos preparados para persistirlos.
@@ -499,6 +498,10 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
     * @return void
     */
     protected static function maybe_rotate() { // Método protegido que controla el tamaño del archivo de log.
+        // Permite desactivar la rotación síncrona (por ejemplo para delegarla a un evento de cron asíncrono).
+        if ( ! apply_filters( 'cf7_option_limiter_sync_rotation', true ) ) { // Comprueba si la rotación en línea está habilitada.
+            return; // Finaliza sin rotar cuando se delega la tarea a un cron externo.
+        }
         if ( empty( self::$log_file ) ) { // Comprueba que la ruta del log esté inicializada antes de continuar.
             return; // Finaliza sin hacer nada cuando el logger aún no estableció la ruta del archivo.
         }
@@ -508,6 +511,34 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
             rename( self::$log_file, $archive ); // Renombra el archivo actual para conservarlo como histórico inmediato.
             file_put_contents( self::$log_file, '' ); // Crea un archivo nuevo vacío que continuará recibiendo eventos.
         }
+    }
+
+    /**
+     * Fuerza la rotación del archivo de log independientemente del tamaño.
+     *
+     * Explicación:
+     * - Pensado para ser invocado desde un evento de cron asíncrono (p. ej. `cf7_option_limiter_rotate_log`).
+     * - Permite desacoplar la rotación del flujo síncrono de `log()` cuando se desactiva `cf7_option_limiter_sync_rotation`.
+     *
+     * @return bool True si se rotó (o no había nada que rotar), false en caso de error de escritura.
+     */
+    public static function rotate_now(): bool { // Punto de entrada para rotación asíncrona del log.
+        self::init(); // Garantiza que la ruta del archivo de log esté inicializada aunque se invoque desde un cron en una petición fresca.
+        if ( empty( self::$log_file ) ) { // Verifica que la ruta del log esté disponible.
+            return false; // No se puede rotar sin una ruta definida.
+        }
+        if ( ! file_exists( self::$log_file ) ) { // Si el archivo no existe, no hay nada que rotar.
+            return true; // Considera la operación completada porque no hay archivo previo.
+        }
+        if ( filesize( self::$log_file ) === 0 ) { // Un archivo vacío no requiere rotación.
+            return true; // Evita generar archivos de archivo vacíos innecesariamente.
+        }
+        $archive = self::$log_file . '.' . gmdate( 'YmdHis' ); // Genera el nombre del archivo rotado con marca temporal UTC.
+        if ( ! rename( self::$log_file, $archive ) ) { // Intenta renombrar el archivo actual como histórico.
+            return false; // Reporta el fallo de la operación de rotación.
+        }
+        file_put_contents( self::$log_file, '' ); // Crea un archivo nuevo vacío que continuará recibiendo eventos.
+        return true; // Confirma que la rotación se realizó correctamente.
     }
 
     /**

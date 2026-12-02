@@ -1,0 +1,673 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: CF7 Option Limiter\n"
+"Report-Msgid-Bugs-To: https://github.com/djSaBaS/CF7-Limitador-de-Opciones/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: cf7-option-limiter\n"
+
+#: /admin/class-admin-page.php:215
+msgid "%d reglas en total"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:120
+msgid "%s (agotada temporalmente)"
+msgstr ""
+
+#: /admin/class-admin-page.php:796
+msgid "%s (campo eliminado)"
+msgstr ""
+
+#: /admin/class-admin-page.php:799
+msgid "%s (opción eliminada)"
+msgstr ""
+
+#: /admin/class-admin-page.php:169
+msgid "Abrir documentos y preguntas frecuentes del limitador de opciones"
+msgstr ""
+
+#: /admin/class-admin-page.php:205
+msgid "Acciones"
+msgstr ""
+
+#: /includes/class-logger.php:396
+msgid "Acción administrativa"
+msgstr ""
+
+#: /admin/class-admin-page.php:243
+msgid "Activar modo de depuración detallado"
+msgstr ""
+
+#: /includes/class-logger.php:416
+msgid "Actualización del plugin"
+msgstr ""
+
+#: /admin/class-admin-page.php:804
+msgid "Actualizar límite"
+msgstr ""
+
+#: /includes/hooks.php:177
+msgid "Al desactivar o eliminar CF7 Option Limiter las reglas configuradas dejarán de aplicarse en los formularios hasta volver a activarlo."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:137
+msgid "Analiza el formulario para habilitar el desplegable y elegir el campo correspondiente."
+msgstr ""
+
+#: /admin/class-admin-page.php:189
+msgid "Aplicar filtro"
+msgstr ""
+
+#: /admin/views/rules-table-body.php:12
+msgid "Aún no se han configurado límites para los criterios seleccionados."
+msgstr ""
+
+#: /includes/hooks.php:105
+msgid "CF7 Option Limiter requiere los siguientes plugins activos: %s."
+msgstr ""
+
+#: /admin/class-admin-page.php:198
+msgid "Campo"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:133
+msgid "Campo a limitar"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:172
+msgid "Cancelar edición"
+msgstr ""
+
+#: /admin/class-admin-page.php:789
+msgid "Cargando campos..."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:115
+msgid "Configura los límites directamente desde el editor para mantener sincronizados los valores con este formulario."
+msgstr ""
+
+#: /includes/class-logger.php:402
+msgid "Consulta previa de límite"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:119
+msgid "Consultar documentos y preguntas frecuentes del limitador"
+msgstr ""
+
+#: /includes/hooks.php:92
+msgid "Contact Form 7"
+msgstr ""
+
+#: /admin/class-admin-page.php:246
+msgid "Cuando está activo se registran todas las consultas, advertencias y errores. Al desactivarlo se conserva un log mínimo con las operaciones principales."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:164
+msgid "Cuando no se marque, las opciones agotadas seguirán visibles pero se bloquearán al intentar seleccionarlas."
+msgstr ""
+
+#: /includes/class-logger.php:400
+msgid "Datos sanitizados para guardado"
+msgstr ""
+
+#: /admin/class-admin-page.php:542
+msgid "Debes seleccionar un formulario, un campo y una opción antes de guardar el límite."
+msgstr ""
+
+#: /includes/class-docs-page.php:42
+msgid "Documentos y preguntas frecuentes"
+msgstr ""
+
+#: /admin/class-admin-page.php:811
+msgid "Editar"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:90
+msgid "Editar esta regla en el panel incrustado"
+msgstr ""
+
+#: /admin/views/rules-table-body.php:36
+msgid "Editar límite en el formulario de Contact Form 7"
+msgstr ""
+
+#: /includes/class-logger.php:404
+msgid "Ejecución de guardado en base de datos"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:168
+msgid "Ejemplo: Esta opción se ha agotado por ahora."
+msgstr ""
+
+#: /admin/class-admin-page.php:264
+msgid "El archivo completo se encuentra en: %s"
+msgstr ""
+
+#: /includes/class-logger.php:94
+msgid "El archivo de log existe pero no es escribible por el servidor."
+msgstr ""
+
+#: /admin/class-admin-page.php:797
+msgid "El campo original ya no está disponible en el formulario. Selecciona otro campo o elimina la regla."
+msgstr ""
+
+#: /admin/class-admin-page.php:807
+msgid "El límite se guardó correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:152
+msgid "El límite seleccionado para editar ya no existe."
+msgstr ""
+
+#: /includes/class-docs-page.php:110
+msgid "El manual no se encuentra disponible en este momento."
+msgstr ""
+
+#: /admin/class-admin-page.php:143
+msgid "El modo de depuración detallado está activo. Los eventos se registrarán con información extendida."
+msgstr ""
+
+#: /admin/class-admin-page.php:145
+msgid "El modo de depuración detallado se ha desactivado. Se conservará únicamente el log mínimo."
+msgstr ""
+
+#: /admin/class-admin-page.php:129
+msgid "El modo de depuración está activo, verás consultas y avisos detallados."
+msgstr ""
+
+#: /admin/class-admin-page.php:129
+msgid "El modo de depuración está desactivado; se muestra el log mínimo con los eventos esenciales."
+msgstr ""
+
+#: /includes/class-logger.php:87
+msgid "El plugin no pudo crear el archivo de log en el directorio seleccionado."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:144
+msgid "Elige primero un campo y, después, selecciona la opción concreta desde este desplegable."
+msgstr ""
+
+#: /includes/class-logger.php:394
+msgid "Eliminación de regla"
+msgstr ""
+
+#: /admin/class-admin-page.php:810
+msgid "Eliminar"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:91
+msgid "Eliminar definitivamente esta regla"
+msgstr ""
+
+#: /includes/class-logger.php:408
+msgid "Error durante el guardado"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:420
+msgid "Esta opción ya no está disponible."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:196
+msgid "Este formulario aún no tiene límites configurados."
+msgstr ""
+
+#: /includes/class-logger.php:420
+msgid "Evento %s"
+msgstr ""
+
+#: /admin/class-admin-page.php:182
+msgid "Filtrar por formulario"
+msgstr ""
+
+#: /admin/class-admin-page.php:197
+msgid "Formulario"
+msgstr ""
+
+#: /admin/class-admin-page.php:755
+msgid "Formulario #%d"
+msgstr ""
+
+#: /admin/class-admin-page.php:938
+msgid "Formulario no válido."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:129
+msgid "Formulario seleccionado"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:366
+msgid "Formulario sin título"
+msgstr ""
+
+#: /admin/class-admin-page.php:178
+msgid "Gestiona la creación y edición de límites desde el editor del formulario. Esta tabla sólo muestra el estado actual de cada regla."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:114
+msgid "Gestionar límites para este formulario"
+msgstr ""
+
+#: /includes/class-logger.php:406
+msgid "Guardado completado"
+msgstr ""
+
+#: /includes/class-logger.php:392
+msgid "Guardado de regla"
+msgstr ""
+
+#: /admin/class-admin-page.php:806
+msgid "Guardando…"
+msgstr ""
+
+#: /admin/class-admin-page.php:803
+msgid "Guardar límite"
+msgstr ""
+
+#: /admin/class-admin-page.php:249
+msgid "Guardar preferencia de depuración"
+msgstr ""
+
+#: /includes/class-logger.php:398
+msgid "Inicio de guardado de límite"
+msgstr ""
+
+#: /includes/class-logger.php:414
+msgid "Instalación del plugin"
+msgstr ""
+
+#: /admin/class-admin-page.php:154
+msgid "La base de datos rechazó la operación. Revisa los registros para más detalles."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:285
+msgid "La opción alcanzó el límite antes de registrar el envío."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:305
+msgid "La opción alcanzó el límite configurado tras el envío."
+msgstr ""
+
+#: /admin/class-admin-page.php:800
+msgid "La opción original ya no está disponible en el formulario. Selecciona otra opción antes de guardar la regla."
+msgstr ""
+
+#: /includes/class-repository.php:279
+msgid "La operación de guardado ha fallado, revisa los detalles adjuntos."
+msgstr ""
+
+#: /includes/class-repository.php:279
+msgid "La operación de guardado se completó correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:801
+msgid "La regla apunta a una opción que ya no existe en el formulario. Ajusta el valor o elimina la regla para evitar inconsistencias."
+msgstr ""
+
+#: /admin/class-admin-page.php:798
+msgid "La regla hace referencia a un campo que ya no está en el formulario. Revisa la configuración antes de guardarla."
+msgstr ""
+
+#: /admin/class-admin-page.php:553
+msgid "La regla indicada no se encontró o ya fue eliminada."
+msgstr ""
+
+#: /admin/class-admin-page.php:597
+msgid "La regla se actualizó correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:597
+msgid "La regla se guardó correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:388
+msgid "Liberar un uso reservado manualmente"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:51
+msgid "Limitador de opciones"
+msgstr ""
+
+#: /admin/class-admin-page.php:165
+msgid "Limitador de opciones para Contact Form 7"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:238
+msgid "Los datos enviados están vacíos o en formato no válido."
+msgstr ""
+
+#: /includes/class-repository.php:200
+msgid "Los datos han sido sanitizados y normalizados para su almacenamiento."
+msgstr ""
+
+#: /admin/class-admin-page.php:135
+msgid "Límite actualizado correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:137
+msgid "Límite eliminado correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:133
+msgid "Límite guardado correctamente."
+msgstr ""
+
+#: /admin/class-admin-page.php:204
+msgid "Mensaje"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:167
+msgid "Mensaje personalizado al agotarse"
+msgstr ""
+
+#: /admin/class-admin-page.php:237
+msgid "Modo de depuración y registro"
+msgstr ""
+
+#: /includes/class-logger.php:410
+msgid "Modo depuración activado"
+msgstr ""
+
+#: /includes/class-logger.php:412
+msgid "Modo depuración desactivado"
+msgstr ""
+
+#: /admin/class-admin-page.php:191
+msgid "Mostrar todos"
+msgstr ""
+
+#: /admin/class-admin-page.php:201
+msgid "Máximo"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:147
+msgid "Máximo permitido"
+msgstr ""
+
+#: /admin/class-admin-page.php:600
+msgid "No"
+msgstr ""
+
+#: /admin/class-admin-page.php:790
+msgid "No se detectaron campos compatibles en este formulario."
+msgstr ""
+
+#: /admin/class-admin-page.php:795
+msgid "No se detectaron opciones en el formulario para este campo."
+msgstr ""
+
+#: /admin/class-admin-page.php:942
+msgid "No se encontró el formulario solicitado."
+msgstr ""
+
+#: /admin/class-admin-page.php:802
+msgid "No se pudieron cargar los campos automáticamente. Revisa el formulario y vuelve a intentarlo."
+msgstr ""
+
+#: /includes/class-docs-page.php:114
+msgid "No se pudo cargar el manual solicitado."
+msgstr ""
+
+#: /admin/class-admin-page.php:809
+msgid "No se pudo completar el guardado mediante AJAX, se intentará con el flujo clásico."
+msgstr ""
+
+#: /admin/class-admin-page.php:148
+msgid "No se pudo completar la operación solicitada."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:348
+msgid "No se pudo comprobar la disponibilidad. Inténtalo de nuevo."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:84
+msgid "No se pudo determinar el identificador del formulario."
+msgstr ""
+
+#: /admin/class-admin-page.php:808
+msgid "No se pudo guardar el límite porque faltan datos o existe un conflicto."
+msgstr ""
+
+#: /admin/class-admin-page.php:141
+msgid "No se pudo liberar el uso indicado. Revisa que la regla siga existiendo e inténtalo de nuevo."
+msgstr ""
+
+#: /admin/class-admin-page.php:643
+msgid "No se pudo liberar el uso solicitado desde la página de administración."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:229
+msgid "No se pudo obtener la sumisión de Contact Form 7."
+msgstr ""
+
+#: /includes/class-logger.php:80
+msgid "No se pudo preparar el archivo de log porque ninguna ruta es escribible."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:73
+msgid "No tienes permisos para gestionar los límites desde este formulario."
+msgstr ""
+
+#: /includes/class-docs-page.php:63
+msgid "No tienes permisos suficientes para acceder a esta documentación."
+msgstr ""
+
+#: /admin/class-admin-page.php:113
+msgid "No tienes permisos suficientes para acceder a esta página."
+msgstr ""
+
+#: /admin/class-admin-page.php:454
+msgid "No tienes permisos suficientes para guardar límites."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:189
+msgid "Oculta agotadas"
+msgstr ""
+
+#: /admin/class-admin-page.php:200
+msgid "Ocultar agotadas"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:162
+msgid "Ocultar automáticamente las opciones agotadas en este formulario"
+msgstr ""
+
+#: /admin/class-admin-page.php:578
+msgid "Ocurrió un problema al guardar la regla en la base de datos."
+msgstr ""
+
+#: /admin/class-admin-page.php:199
+msgid "Opción"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:105
+msgid "Opción agotada."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:140
+msgid "Opción específica"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:125
+msgid "Opción mantenida visible pero marcada como agotada."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:113
+msgid "Opción oculta durante el renderizado."
+msgstr ""
+
+#: /admin/class-admin-page.php:62
+msgid "Option Limiter"
+msgstr ""
+
+#: /admin/class-admin-page.php:203
+msgid "Periodo"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:151
+msgid "Periodo de límite"
+msgstr ""
+
+#: /admin/class-admin-page.php:420
+msgid "Permisos insuficientes."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:453
+msgid "Petición incompleta para comprobar la disponibilidad."
+msgstr ""
+
+#: /admin/class-admin-page.php:912
+msgid "Por día"
+msgstr ""
+
+#: /admin/class-admin-page.php:910
+msgid "Por hora"
+msgstr ""
+
+#: /admin/class-admin-page.php:914
+msgid "Por semana"
+msgstr ""
+
+#: /admin/class-admin-page.php:226
+msgid "Página %1$d de %2$d"
+msgstr ""
+
+#: /admin/class-admin-page.php:587
+msgid "Regla actualizada desde el panel de administración."
+msgstr ""
+
+#: /admin/class-admin-page.php:685
+msgid "Regla eliminada (ID %d) desde administración."
+msgstr ""
+
+#: /admin/class-admin-page.php:587
+msgid "Regla guardada desde el panel de administración."
+msgstr ""
+
+#: /admin/class-admin-page.php:179
+msgid "Reglas configuradas"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:179
+msgid "Reglas configuradas en este formulario"
+msgstr ""
+
+#: /includes/class-period-resolver.php:66
+msgid "Reinicio automático por periodo."
+msgstr ""
+
+#: /includes/class-logger.php:418
+msgid "Reinicio de contadores"
+msgstr ""
+
+#: /includes/class-repository.php:313
+msgid "Resumen final del guardado de límite tras ejecutar todas las etapas."
+msgstr ""
+
+#: /includes/class-repository.php:218
+msgid "Se ha completado la consulta previa para determinar si la fila ya existe."
+msgstr ""
+
+#: /includes/class-repository.php:174
+msgid "Se ha recibido una petición para guardar un límite y comienza la preparación."
+msgstr ""
+
+#: /admin/class-admin-page.php:643
+msgid "Se liberó un uso desde la página de administración."
+msgstr ""
+
+#: /admin/class-admin-page.php:139
+msgid "Se liberó un uso y el formulario vuelve a aceptar una selección adicional."
+msgstr ""
+
+#: /admin/class-admin-page.php:539
+msgid "Se rechazó la petición de guardado por datos incompletos."
+msgstr ""
+
+#: /includes/class-repository.php:235
+msgid "Se va a ejecutar la operación sobre la base de datos con los datos preparados."
+msgstr ""
+
+#: /admin/class-admin-page.php:792
+msgid "Selecciona un campo del desplegable una vez finalice el análisis del formulario."
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:135
+msgid "Selecciona un campo disponible"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:142
+msgid "Selecciona un campo para ver las opciones disponibles"
+msgstr ""
+
+#: /admin/class-admin-page.php:794
+msgid "Selecciona un campo para ver sus opciones disponibles."
+msgstr ""
+
+#: /admin/class-admin-page.php:791
+msgid "Selecciona un formulario para listar sus campos."
+msgstr ""
+
+#: /admin/class-admin-page.php:793
+msgid "Selecciona una opción del desplegable asociado al campo elegido."
+msgstr ""
+
+#: /includes/class-limiter-handler.php:295
+msgid "Selección registrada y contador actualizado."
+msgstr ""
+
+#: /includes/class-logger.php:335
+msgid "Sin detalles adicionales"
+msgstr ""
+
+#: /admin/class-admin-page.php:600
+msgid "Sí"
+msgstr ""
+
+#: /includes/class-limiter-handler.php:134
+msgid "Todas las opciones de este campo están agotadas temporalmente."
+msgstr ""
+
+#: /admin/class-admin-page.php:258
+msgid "Todavía no hay eventos registrados en el log."
+msgstr ""
+
+#: /admin/class-admin-page.php:184
+msgid "Todos los formularios"
+msgstr ""
+
+#: /admin/class-admin-page.php:916
+msgid "Total"
+msgstr ""
+
+#: /admin/class-cf7-editor-panel.php:153
+msgid "Total (sin reinicio)"
+msgstr ""
+
+#: /admin/class-admin-page.php:202
+msgid "Usos actuales"
+msgstr ""
+
+#: /includes/class-docs-page.php:72
+msgid "Volver al listado de plugins"
+msgstr ""
+
+#: /admin/class-admin-page.php:557
+msgid "Ya existe un límite configurado para esta combinación de formulario, campo y opción."
+msgstr ""
+
+#: /admin/class-admin-page.php:150
+msgid "Ya existe un límite registrado para ese formulario, campo y opción."
+msgstr ""
+
+#: /includes/hooks.php:172
+msgid "¿Quieres eliminar también las limitaciones guardadas en la base de datos? Pulsa Aceptar para eliminarlas o Cancelar para conservarlas."
+msgstr ""
+
+#: /admin/views/rules-table-body.php:49
+msgid "¿Seguro que deseas eliminar esta regla?"
+msgstr ""
+
+#: /admin/class-admin-page.php:805
+msgid "¿Seguro que deseas eliminar esta regla? Recuerda guardar el formulario principal para aplicar los cambios."
+msgstr ""
+

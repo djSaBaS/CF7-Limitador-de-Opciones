@@ -1,5 +1,127 @@
 # Control de Versiones
 
+# v1.3.1
+– Lote 5 de mejoras (crítico), Fase 3 (i18n runtime): carga del text domain.
+  - Bug: la cabecera declaraba Text Domain/Domain Path pero NUNCA se invocaba load_plugin_textdomain, así que las traducciones (.mo) no se aplicaban.
+  - Nuevo `includes/class-i18n.php` con `CF7_OptionLimiter_I18n::load_textdomain()` (mapeado en class-loader.php). El bootstrap lo llama al arrancar.
+  - Test `I18nTest` (2 tests) verifica dominio y ruta /languages. Stub `load_plugin_textdomain` añadido al arnés. `includes/README.md` documenta class-i18n.php.
+  - `mejoras.md`: marca "Cargar el text domain en runtime" como aplicado. Versión 1.3.1.
+
+# v1.3.0
+– Lote 5 de mejoras (crítico), Fase 3 (Opción A): PHPUnit en paralelo al arnés.
+  - `phpunit.xml.dist` nuevo + `tests/phpunit/` (bootstrap con Brain\Monkey + autoloader propio).
+  - Tests unitarios reales para `PeriodResolver::should_reset` (8), `Repository::sanitize_data` (5, vía reflexión) y `Schema::get_table_name/get_overrides_table_name` (3) = 16 tests en verde.
+  - `composer.json`: require-dev `phpunit/phpunit ^9.6` + `brain/monkey ^2.6`; `composer.lock` commiteado. `vendor/` ignorado.
+  - `.github/workflows/ci.yml`: paso "Run PHPUnit unit tests" tras el version check. El arnés `tests/run-tests.php` se mantiene en paralelo (otros 2 workflows siguen corriéndolo).
+  - `mejoras.md`: marca "phpunit.xml" como aplicado. Se respeta el arnés; NO se migró.
+  - `cf7-option-limiter.php`: Version y constante 1.3.0.
+
+# v1.2.0
+– Lote 5 de mejoras (crítico), Fase 2: autoloader basado en mapa de clases.
+  - `includes/class-loader.php` (nuevo): registra un autoloader con `spl_autoload_register` y un mapa explícito clase→archivo para `CF7_OptionLimiter_*` (includes/ y admin/).
+  - `cf7-option-limiter.php`: elimina los 7 `require_once` manuales; las clases se resuelven bajo demanda vía autoloader.
+  - `includes/class-db-manager.php`: elimina sus 3 `require_once` de las clases especializadas; si se carga de forma aislada (p. ej. el arnés) instala el autoloader de forma idempotente.
+  - Se RESPETAN los nombres de clase globales (sin namespace) para no romper la API externa de la Fase 1, los call sites de `admin/` ni el arnés `tests/run-tests.php` (sigue en verde).
+  - `mejoras.md`: marca "Autoloader PSR-4" como aplicado.
+  - `cf7-option-limiter.php`: Version y constante 1.2.0.
+
+# v1.1.0
+– Lote 5 de mejoras (crítico), Fase 1: separación de responsabilidades de la capa de datos.
+  - `includes/class-db-manager.php` se convierte en una FACHADA que conserva íntegramente la API pública y protegida (incluidas las constantes `CLEANUP_OPTION`/`SCHEMA_VERSION_OPTION`/`SCHEMA_SIGNATURE_OPTION` y los métodos invocados por reflexión `should_reset`/`maybe_upgrade_columns`), delegando en tres clases nuevas.
+  - `includes/class-schema.php` (`CF7_OptionLimiter_Schema`): nombres de tabla con prefijo, SQL desde `sql/create_table.sql`, firma de esquema, `dbDelta`, migraciones incrementales (`run_migrations`), `maybe_upgrade_columns`, control de versión de esquema y `activate`/`deactivate`/`uninstall`.
+  - `includes/class-repository.php` (`CF7_OptionLimiter_Repository`): lecturas (`get_all_limits`, `get_limits_filtered`, `count_limits`, `get_limit`, `get_limit_by_id`, `get_limits_by_form`, `get_limits_for_field`, `get_limits_for_options`), `upsert_limit`, `delete_limit`, `increment_counter`, `decrement_counter_by_id`, `get_effective_limit(s)`, `increment_counter_for_context`, `sanitize_data`, caché estática por petición y stubs de `overrides` (retirados en v1.0.12).
+  - `includes/class-period-resolver.php` (`CF7_OptionLimiter_PeriodResolver`): `reset_periods`, `reset_periods_for_table` y `should_reset` (lógica de periodos hour/day/week con `wp_timezone`).
+  - Cero cambios en los call sites de producción y en el arnés `tests/run-tests.php` (sigue en verde); `mejoras.md` marca "Separar responsabilidades" como aplicado.
+  - `cf7-option-limiter.php`: Version y constante 1.1.0.
+
+# v1.0.54
+– Lote 4 de mejoras (medio/alto), parte 2: build JS minificado.
+  - `assets/admin.min.js` y `assets/frontend-check.min.js` generados con esbuild (build:js en package.json).
+  - `includes/hooks.php` y `includes/class-limiter-handler.php`: helper `cf7_option_limiter_min_asset()` que sirve el `.min.js` en producción y el `.js` original con `SCRIPT_DEBUG`.
+  - `.github/workflows/ci.yml`: añade paso de build JS (setup-node + npm ci + build:js) que verifica la generación de los `.min.js`, y paso de drift-check del `.pot`.
+  - `scripts/make-pot.php`: soporta plurales `_n`/`_nx` (msgid_plural + msgstr[0/1]) y argumento no citado ($count) antes del dominio.
+  - `mejoras.md`: marcado "Minificar/empacar" (assets) como aplicado en Lote 4.
+  - `languages/cf7-option-limiter.pot`: regenerado contra el código actual (líneas del helper de minificación).
+  - `cf7-option-limiter.php`: Version y constante 1.0.54.
+
+# v1.0.53
+– Lote 4 de mejoras (medio/alto), parte 1: CI, .pot y sincronización de versión.
+  - `.github/workflows/ci.yml`: pipeline que ejecuta `php -l` en todos los PHP, el arnés `tests/run-tests.php` (valida migraciones) y `scripts/check-version.php` (sincronización de versión), con smoke test del .pot.
+  - `scripts/check-version.php`: valida que la cabecera `Version:`, `CF7_OPTION_LIMITER_VERSION` y la última entrada de `versiones.md` coincidan.
+  - `scripts/make-pot.php`: extractor PHP determinista que genera `languages/cf7-option-limiter.pot` (167 cadenas, dominio `cf7-option-limiter`). `wp-cli`/`xgettext` no disponibles en el entorno.
+  - **Correcciones Codex (revisión técnica)**: `make-pot.php` soporta plurales `_n`/`_nx`; el CI hace `git diff --exit-code` del `.pot` para fallar ante drift (antes era solo smoke test).
+  - `mejoras.md`: marcados CI versión, .pot y pruebas de migración en CI; dbDelta tolerante como parcial; PSR-4 diferido a Lote 5.
+  - `cf7-option-limiter.php`: Version y constante 1.0.53.
+
+# v1.0.52
+– Correcciones tras Codex Review de la revisión técnica (Lote 3, parte 2):
+  - `admin/class-admin-page.php`: el contenedor de paginación `#cf7-option-limiter-pagination` ahora se renderiza **siempre** (aunque `$total_pages <= 1`) para que el JS tenga un punto de montaje y pueda rellenarlo tras un filtro AJAX con varias páginas. Los enlaces prev/next del render inicial ahora llevan `data-ol-page`, de modo que el JS los intercepta desde la primera página (antes solo los del endpoint AJAX los traían).
+  - `cf7-option-limiter.php`: Version y constante 1.0.52.
+
+# v1.0.51
+– Lote 3 de mejoras (medio), parte 2 (UI): vistas parciales y AJAX de tabla.
+  - `admin/views/rules-table-body.php`: nuevo partial con el cuerpo de la tabla de reglas, reutilizado por `render_page` y por el endpoint AJAX.
+  - `admin/class-admin-page.php`: `render_page` incluye el partial; nuevo endpoint `wp_ajax_cf7_option_limiter_fetch_rules` que devuelve `{tbody, pagination}` vía `wp_send_json_success`. La tabla y la paginación llevan `id` para recarga AJAX.
+  - `assets/admin.js`: mejora progresiva que intercepta el filtro y la paginación para recargar solo la tabla (el flujo GET sigue funcionando sin JS).
+  - `mejoras.md`: marcadas "Extraer vistas" y "AJAX filtrado/paginación" (Lote 3) y "Rotación asíncrona" (aplicada en #32).
+  - `cf7-option-limiter.php`: Version y constante 1.0.51.
+
+# v1.0.50
+– Correcciones tras Codex Review de la revisión técnica (Lote 3, parte 1):
+  - `includes/class-db-manager.php`: el versionado de migraciones ahora es realmente funcional y seguro. Con el filtro `cf7_option_limiter_use_schema_version_table` en `false` (defecto), `run_migrations` ejecuta todos los `update_*.sql` (idempotentes) y NO escribe en la tabla de versión (evita INSERT sobre tabla inexistente). Con el filtro en `true`, crea la tabla, lee `get_schema_version()` y ejecuta SOLO las migraciones con número > versión registrada, registrando cada una tras aplicarla (evita re-ejecutar el RENAME no idempotente de `update_001`).
+  - `includes/class-logger.php`: `rotate_now()` ahora llama a `self::init()` al inicio, de modo que un cron en petición fresca inicializa la ruta del log y rota correctamente (antes devolvía `false` por `$log_file` vacío).
+
+# v1.0.49
+– Lote 3 de mejoras (medio), parte 1 (back-end), del archivo `mejoras.md`:
+  - `includes/class-logger.php`: rotación de log asíncrona. `maybe_rotate()` ahora respeta el filtro `cf7_option_limiter_sync_rotation` (default true = comportamiento actual); nuevo `rotate_now()` para invocar desde un cron externo.
+  - `includes/class-db-manager.php`: infraestructura de versionado de migraciones. `ensure_schema_version_table()`, `get_schema_version()`, `record_schema_version()`; `run_migrations` registra la versión máxima. Opt-in vía filtro `cf7_option_limiter_use_schema_version_table` (default false) para no romper el flujo idempotente ni el arnés.
+  - `sql/`: decisión documentada de mantener la tabla `overrides` (compatibilidad/preparación futura).
+  - `assets/`: revisado `frontend-check.js`; se mantiene jQuery por diseño (reescribir a vanilla es refactor grande, diferido).
+  - `cf7-option-limiter.php`: `Version` y `CF7_OPTION_LIMITER_VERSION` sincronizados a `1.0.49`.
+  - `mejoras.md`: Lote 3 (parte 1) marcado con ✅; AJAX de tabla y vistas diferidos a una revisión posterior.
+
+# v1.0.48
+– Correcciones tras Codex Review / CI de la revisión técnica (Lote 2):
+  - `includes/class-db-manager.php`: la caché de petición en `get_effective_limit` se convertía en obsoleta tras incrementar el contador (re-lectura post-incremento en `includes/class-limiter-handler.php:279`). Se añadió `clear_cache()` (propiedad estática compartida `self::$cache`) e invalidate en `increment_counter` y `decrement_counter_by_id`.
+  - `tests/run-tests.php`: se añadió stub de `apply_filters` (devuelve el valor sin filtrar) para que el arnés ejecute sin WordPress; resuelve el fallo de CI "Call to undefined function apply_filters()".
+  - `cf7-option-limiter.php`: `Version` y `CF7_OPTION_LIMITER_VERSION` sincronizados a `1.0.48`.
+
+# v1.0.47
+– Lote 2 de mejoras (bajo riesgo) del archivo `mejoras.md`:
+  - `admin/class-admin-page.php`: nonce de liberación con `id` único por fila (`-<rule_id>`), manteniendo el `name` para la validación.
+  - `admin/class-admin-page.php`: capacidad configurable vía filtro `cf7_option_limiter_required_capability` (default `manage_options`); delegable a `wpcf7_edit_contact_form`.
+  - `admin/class-admin-page.php`: elementos por página configurables vía filtro `cf7_option_limiter_per_page` (default 10).
+  - `includes/class-db-manager.php`: caché de petición en `get_effective_limit` para evitar N consultas por formulario.
+  - `sql/`: scripts de rollback `rollback_002_drop_overrides.sql` y `rollback_003_drop_hide_exhausted.sql`.
+  - `cf7-option-limiter.php`: `Requires PHP` sube a `8.0` (7.4 deprecado, según decisión del usuario); `Version` y `CF7_OPTION_LIMITER_VERSION` sincronizados a `1.0.47`.
+  - `mejoras.md`: ítems del Lote 2 marcados con ✅.
+
+# v1.0.46
+– Lote 1 de mejoras (segurísimas) del archivo `mejoras.md`:
+  - `uninstall.php` (raíz): nuevo archivo que delega en `CF7_OptionLimiter_DB::uninstall()` para limpiar tablas, opciones y logs al desinstalar.
+  - `class-db-manager.php`: tipado escalar y return types en `get_effective_limit`, `get_effective_limits_for_options`, `increment_counter_for_context`, `get_limit` y `get_limits_for_options`.
+  - `admin/class-admin-page.php`: tipado en handlers (`handle_save`, `ajax_save_rule`, `handle_release`, `handle_delete`, `handle_toggle_debug`, `ajax_scan_form`) y `get_period_label(string): string`.
+  - `assets/admin.css`: foco visible accesible (outline 2px) en inputs/selects/log/botones y contraste reforzado en el visor de log (WCAG 2.4.7 / 1.4.3).
+  - `sql/create_table.sql`: índice único ya presente (sin cambios); marcado como cubierto.
+  - `mejoras.md`: ítems del Lote 1 marcados con ✅.
+  - **Correcciones tras Codex Review de la revisión técnica**:
+    - `uninstall.php`: se carga también `class-logger.php` (el flujo de desinstalación de WP no carga el bootstrap, y `uninstall()` llama a `CF7_OptionLimiter_Logger`); se añade guarda `class_exists`.
+    - `cf7-option-limiter.php`: `Requires PHP` sube de `5.3` a `7.4` (el tipado añadido requiere 7.1+ y `composer.json` ya fija plataforma 8.1); `CF7_OPTION_LIMITER_VERSION` sube a `1.0.46` para sincronizar cabecera, constante y cache-busting de assets.
+
+# v1.0.45
+– Corrección de documentación técnica tras revisión automática (Codex Review de la revisión técnica):
+  - `includes/README.md` y `sql/README.md`: se corrigen los nombres de la API de migración. Los métodos `create_table()`, `maybe_upgrade_schema()` y `ensure_column_exists()` no existen; los reales son `activate()` (público) y los protegidos `maybe_run_pending_migrations()`, `run_migrations()` y `maybe_upgrade_columns()`.
+  - `includes/README.md`: se aclara que `get_effective_limit()`, `get_effective_limits_for_options()` e `increment_counter_for_context()` reciben `$post_id` pero lo ignoran en runtime (resolución solo global); no hay priorización por `post_id` desde v1.0.12.
+  - `tests/README.md`: los ejemplos del arnés ahora pasan los 4 argumentos requeridos a `get_effective_limit()` y habilitan `print_hidden_forms()` antes de invocar `render_hidden_forms()` para que la aserción sea funcional.
+  - `correcciones.md`: se precisa la entrada de `includes/` (código muerto de reglas por post y API de migración mal documentada).
+
+# v1.0.44
+– `includes/README.md`, `admin/README.md`, `assets/README.md`, `sql/README.md`, `tests/README.md` amplían su documentación técnica con las secciones Contenido de la carpeta, Archivos, Funciones / clases principales y Explicación de la lógica, integradas en los README existentes de cada carpeta.
+– `tests/README.md` añade ejemplos de uso del arnés propio (`run-tests.php`): ejecución, creación de un caso de prueba, inspección de métodos privados con `ReflectionClass` y captura de redirecciones vía excepción.
+– `correcciones.md` (raíz) centraliza los posibles problemas identificados durante la documentación, etiquetados por carpeta (`includes/`, `admin/`, `assets/`, `sql/`, `tests/`, raíz).
+– `mejoras.md` (raíz) centraliza las mejoras propuestas durante la documentación, etiquetadas por carpeta, de modo que al abordar correcciones o mejoras se disponga de toda la información agrupada.
+– Se elimina la carpeta `docs/por-carpeta/` en favor de la documentación integrada en los README de cada carpeta y los dos archivos centrales de raíz.
+
 # v1.0.43
 – `admin/class-cf7-editor-panel.php` sustituye el formulario incrustado de liberación por un botón con atributos de datos y añade un formulario oculto dedicado en el pie para evitar que el formulario principal de Contact Form 7 se cierre prematuramente.
 – `assets/admin.js` sincroniza el nuevo formulario oculto de liberación, recrea su estructura con el nonce localizado y envía la petición manual sin perder las salvaguardas del editor.

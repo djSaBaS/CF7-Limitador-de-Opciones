@@ -272,3 +272,26 @@ input#cf7-ol-max-count {
         flex: 1 1 100%;
     }
 }
+
+/* Accesibilidad: foco visible explícito para teclado en controles interactivos.
+   Mejora la navegación sin ratón cumpliendo WCAG 2.4.7 (Foco Visible). */
+.cf7-option-limiter-field input:focus,
+.cf7-option-limiter-field select:focus,
+.cf7-option-limiter-log-output:focus,
+.cf7-option-limiter-action-button:focus,
+.cf7-option-limiter-info-link:focus-visible {
+    /* Outline de 2px con contraste suficiente sobre fondos claros. */
+    outline: 2px solid #2271b1;
+    /* Separa el outline del borde del control. */
+    outline-offset: 2px;
+    /* Elimina el estilo por defecto para evitar doble indicador. */
+    box-shadow: none;
+}
+
+/* Refuerzo de contraste en el visor de log para cumplir WCAG 1.4.3 (Contraste mínimo).
+   Texto negro (#000) sobre blanco (#fff) ya supera 7:1; se mantiene y se añade
+   un borde de contraste algo más marcado. */
+.cf7-option-limiter-log-output {
+    /* Borde ligeramente más oscuro para delimitar el área sobre cualquier tema. */
+    border-color: #1d2327;
+}

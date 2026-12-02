@@ -1080,3 +1080,52 @@ jQuery( document ).ready( function( $ ) { // Inicia la función principal utiliz
         return true; // Devuelve true cuando todas las comprobaciones se han superado correctamente.
     }
 } );
+
+/* global CF7OptionLimiterAdmin */
+// Mejora progresiva: recarga solo la tabla al filtrar o paginar, sin recargar la página.
+jQuery( document ).ready( function( $ ) {
+    if ( typeof CF7OptionLimiterAdmin === 'undefined' ) { // Verifica que la configuración del script esté disponible.
+        return; // Finaliza si no hay datos de localización para evitar errores.
+    }
+
+    var $body = $( '#cf7-option-limiter-rules-body' ); // Contenedor del cuerpo de la tabla que se actualizará.
+    if ( ! $body.length ) { // Comprueba que estemos en la página del listado de reglas.
+        return; // No procede fuera de la pantalla del plugin.
+    }
+
+    var $pagination = $( '#cf7-option-limiter-pagination' ); // Contenedor de la paginación que se actualizará.
+    var $filterForm = $( '.cf7-option-limiter-filter' ); // Formulario de filtrado por formulario.
+
+    function fetchRules( params ) { // Realiza la petición AJAX y actualiza la tabla.
+        var request = $.ajax( { // Configura la petición hacia el endpoint de administración.
+            url: CF7OptionLimiterAdmin.ajaxUrl, // URL del controlador AJAX de WordPress.
+            method: 'GET', // Usa GET para alinearse con los enlaces de filtro/paginación existentes.
+            dataType: 'json', // Espera una respuesta JSON estructurada.
+            data: $.extend( { action: 'cf7_option_limiter_fetch_rules', nonce: CF7OptionLimiterAdmin.nonce }, params ) // Une la acción, el nonce y los parámetros de filtro/página.
+        } );
+
+        request.done( function( response ) { // Maneja la respuesta exitosa del servidor.
+            if ( ! response || ! response.success || ! response.data ) { // Comprueba la estructura esperada.
+                return; // No actualiza si la respuesta no es válida.
+            }
+            $body.html( response.data.tbody ); // Reemplaza las filas de la tabla.
+            if ( $pagination.length ) { // Actualiza la paginación sólo si existe en el DOM.
+                $pagination.html( response.data.pagination ); // Reemplaza los controles de paginación.
+            }
+        } );
+        // En caso de fallo se preserva el formulario GET original; el usuario puede recargar manualmente.
+    }
+
+    $filterForm.on( 'submit', function( event ) { // Intercepta el envío del filtro para usar AJAX.
+        event.preventDefault(); // Evita la recarga completa de la página.
+        var formId = $filterForm.find( 'select[name="form_filter"]' ).val() || '0'; // Lee el formulario seleccionado en el filtro.
+        fetchRules( { form_filter: formId, ol_page: 1 } ); // Solicita la primera página del filtro elegido.
+    } );
+
+    $pagination.on( 'click', 'a[data-ol-page]', function( event ) { // Intercepta los enlaces de paginación generados por AJAX o PHP.
+        event.preventDefault(); // Evita la navegación por URL.
+        var page = $( this ).data( 'ol-page' ) || 1; // Recupera el número de página desde el atributo data.
+        var formId = $filterForm.find( 'select[name="form_filter"]' ).val() || '0'; // Conserva el filtro activo.
+        fetchRules( { form_filter: formId, ol_page: page } ); // Solicita la página indicada manteniendo el filtro.
+    } );
+} );
