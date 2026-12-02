@@ -73,7 +73,8 @@ foreach ( $iterator as $file ) { // Evalúa cada archivo encontrado.
                     continue;
                 }
                 $key = $singular . "\0" . $plural; // Clave compuesta para evitar colisiones.
-                if ( ! isset( $plural_entries[ $key ] ) ) { // Registra la primera aparición con su ubicación.
+                // Selecciona la primera ubicación por ruta ordenada, independientemente del orden de lectura.
+                if ( ! isset( $plural_entries[ $key ] ) || strcmp( $rel, $plural_entries[ $key ]['file'] ) < 0 ) {
                     $plural_entries[ $key ] = array( 'file' => $rel, 'line' => $index + 1, 'singular' => $singular, 'plural' => $plural );
                 }
             }
@@ -85,7 +86,8 @@ foreach ( $iterator as $file ) { // Evalúa cada archivo encontrado.
                 if ( '' === $string ) { // Ignora cadenas vacías.
                     continue;
                 }
-                if ( ! isset( $singular_entries[ $string ] ) ) { // Registra la primera aparición con su ubicación.
+                // Selecciona la primera ubicación por ruta ordenada, independientemente del orden de lectura.
+                if ( ! isset( $singular_entries[ $string ] ) || strcmp( $rel, $singular_entries[ $string ]['file'] ) < 0 ) {
                     $singular_entries[ $string ] = array( 'file' => $rel, 'line' => $index + 1 );
                 }
             }
