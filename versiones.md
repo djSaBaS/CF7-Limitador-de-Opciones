@@ -1,5 +1,10 @@
 # Control de Versiones
 
+# v1.3.2
+– Seguridad: minimización estricta del contexto del log, sin payloads, consultas SQL, valores libres ni alias de usuario; se conservan identificadores numéricos y métricas autorizadas.
+– Control de frecuencia AJAX por IP pseudonimizada y sitio, 120 solicitudes/minuto por defecto, con bloqueo de base de datos y caducidad automática. Respuestas HTTP 429/503 antes de consultar disponibilidad.
+– Generación determinista de la plantilla de traducciones y pruebas de regresión de seguridad.
+
 # v1.3.1
 – Lote 5 de mejoras (crítico), Fase 3 (i18n runtime): carga del text domain.
   - Bug: la cabecera declaraba Text Domain/Domain Path pero NUNCA se invocaba load_plugin_textdomain, así que las traducciones (.mo) no se aplicaban.

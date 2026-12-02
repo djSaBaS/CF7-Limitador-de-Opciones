@@ -165,7 +165,6 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
         global $wpdb; // Objeto global de base de datos.
         $trace_id = uniqid( 'cf7ol_save_', true ); // Genera un identificador único para enlazar todas las etapas del proceso de guardado.
         $raw_payload = $data; // Conserva una copia exacta de los datos recibidos antes de la sanitización para documentar el punto de partida.
-        $raw_signature = md5( (string) wp_json_encode( $raw_payload ) ); // Calcula una firma hash del payload original para detectar alteraciones durante el flujo.
         CF7_OptionLimiter_Logger::log( // Registra el inicio del proceso antes de modificar los datos recibidos.
             'limit_save_start', // Evento que indica la recepción de la petición de guardado.
             array( // Contexto adicional asociado a la etapa inicial.
@@ -175,23 +174,19 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
                 'form_id'         => isset( $data['form_id'] ) ? (int) $data['form_id'] : 0, // Identificador del formulario incluido en la petición original.
                 'field_name'      => isset( $data['field_name'] ) ? (string) $data['field_name'] : '', // Nombre del campo recibido.
                 'option_value'    => isset( $data['option_value'] ) ? (string) $data['option_value'] : '', // Valor concreto de la opción sujeto al límite.
-                'raw_signature'   => $raw_signature, // Firma hash del payload original.
-                'payload_recibido'=> $raw_payload, // Copia íntegra de los datos tal y como llegaron antes de ser sanitizados.
             ),
             true // Fuerza el registro incluso cuando el modo depuración detallado no está activo.
         );
         $data = self::sanitize_data( $data ); // Sanitiza profundamente los valores recibidos para normalizarlos antes de persistirlos.
-        $sanitized_signature = md5( (string) wp_json_encode( $data ) ); // Calcula la firma hash de los datos listos para su almacenamiento.
-        $differences = array(); // Inicializa el arreglo que documentará los cambios detectados tras la sanitización.
-        foreach ( $data as $key => $value ) { // Recorre cada clave de los datos sanitizados para compararlos con la versión original.
-            $original = array_key_exists( $key, $raw_payload ) ? $raw_payload[ $key ] : null; // Recupera el valor original asociado a la clave actual.
-            if ( $original !== $value ) { // Comprueba si la sanitización modificó el valor original.
-                $differences[ $key ] = array( // Registra los dos valores para análisis detallado en el log.
-                    'antes' => $original, // Valor previo a la sanitización.
-                    'despues' => $value, // Valor resultante tras aplicar la sanitización.
-                );
+        $changed_fields_count = 0; // Cuenta cambios sin almacenar valores originales.
+        foreach ( $data as $key => $value ) {
+            // Incrementa la métrica cuando la sanitización ha modificado un campo.
+            if ( ( $raw_payload[ $key ] ?? null ) !== $value ) {
+                ++$changed_fields_count;
             }
         }
+        // Descarta la copia temporal antes de registrar resultados.
+        unset( $raw_payload );
         CF7_OptionLimiter_Logger::log( // Registra el resultado de la sanitización antes de interactuar con la base de datos.
             'limit_save_sanitized', // Evento dedicado a documentar la preparación de los datos.
             array( // Contexto que detalla la etapa de sanitización.
@@ -199,17 +194,13 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
                 'stage'                => 'sanitizacion', // Nombre descriptivo de la etapa.
                 'message'              => __( 'Los datos han sido sanitizados y normalizados para su almacenamiento.', 'cf7-option-limiter' ), // Mensaje informativo.
                 'form_id'              => $data['form_id'], // Identificador del formulario tras la sanitización.
+                'changed_fields_count' => $changed_fields_count, // Número de campos modificados sin incluir su contenido.
                 'field_name'           => $data['field_name'], // Nombre del campo tras la sanitización.
                 'option_value'         => $data['option_value'], // Valor de la opción ya normalizado.
-                'raw_signature'        => $raw_signature, // Firma del payload original para facilitar la comparación.
-                'sanitized_signature'  => $sanitized_signature, // Firma de los datos sanitizados.
-                'cambios_detectados'   => $differences, // Conjunto de diferencias detectadas durante la sanitización.
-                'payload_sanitizado'   => $data, // Copia íntegra del payload listo para persistirse.
             ),
             true // Fuerza el registro del evento para disponer de la traza incluso con el log mínimo.
         );
         $existing = self::get_limit( $data['form_id'], $data['field_name'], $data['option_value'] ); // Recupera la regla existente para decidir si se actualiza o inserta.
-        $existing_signature = ! empty( $existing ) ? md5( (string) wp_json_encode( $existing ) ) : ''; // Calcula la firma hash de la fila encontrada para documentarla en el log.
         CF7_OptionLimiter_Logger::log( // Registra el resultado de la consulta previa a la escritura.
             'limit_save_existing', // Evento específico para la comprobación de existencia.
             array( // Contexto detallado de la etapa de búsqueda.
@@ -221,8 +212,6 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
                 'option_value'        => $data['option_value'], // Valor de la opción consultada.
                 'found'               => ! empty( $existing ), // Resume si se encontró una fila previa.
                 'existing_id'         => ! empty( $existing['id'] ) ? (int) $existing['id'] : 0, // Identificador de la fila encontrada o cero cuando no existe.
-                'existing_signature'  => $existing_signature, // Firma hash de la fila existente para poder compararla en el futuro.
-                'fila_encontrada'     => $existing, // Copia íntegra de la fila localizada, útil cuando la depuración detallada está activa.
             ),
             true // Fuerza el registro independientemente del modo de depuración activo.
         );
@@ -238,8 +227,6 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
                 'option_value'        => $data['option_value'], // Valor de la opción objetivo.
                 'operation'           => $operation, // Tipo de operación que se solicitará (insert o update).
                 'table'               => self::table(), // Nombre de la tabla sobre la que se operará.
-                'sanitized_signature' => $sanitized_signature, // Firma de los datos que se enviarán a la base de datos.
-                'payload_final'       => $data, // Copia íntegra de los datos que se enviarán a la consulta SQL.
             ),
             true // Fuerza la escritura del evento en el log.
         );
@@ -284,14 +271,7 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
             'table'               => self::table(), // Tabla utilizada para la escritura.
             'rows_affected'       => $rows_affected, // Número de filas impactadas según el resultado devuelto por $wpdb.
             'success'             => $success, // Resultado lógico que permitirá filtrar rápidamente las operaciones fallidas.
-            'sanitized_signature' => $sanitized_signature, // Firma hash de los datos persistidos para comprobar integridad.
         );
-        if ( isset( $wpdb->last_error ) && $wpdb->last_error ) { // Comprueba si la base de datos devolvió un mensaje de error.
-            $final_context['db_error'] = $wpdb->last_error; // Almacena el mensaje de error para facilitar el diagnóstico.
-        }
-        if ( isset( $wpdb->last_query ) && $wpdb->last_query ) { // Comprueba si existe una consulta registrada.
-            $final_context['query'] = $wpdb->last_query; // Adjunta la última consulta ejecutada para analizarla cuando sea necesario.
-        }
         if ( isset( $wpdb->insert_id ) && $wpdb->insert_id ) { // Comprueba si la operación generó un nuevo identificador autoincremental.
             $final_context['insert_id'] = (int) $wpdb->insert_id; // Registra el identificador para vincularlo con otras auditorías.
         }
@@ -313,14 +293,7 @@ class CF7_OptionLimiter_Repository { // Declara la clase encargada del repositor
             'message'        => __( 'Resumen final del guardado de límite tras ejecutar todas las etapas.', 'cf7-option-limiter' ), // Mensaje descriptivo del resumen.
             'table'          => self::table(), // Tabla objetivo que se modificó durante el proceso.
             'rows_affected'  => $rows_affected, // Número de filas impactadas útil para detectar inserciones sin efecto.
-            'sanitized_signature' => $sanitized_signature, // Firma hash del payload persistido que completa la traza.
         );
-        if ( CF7_OptionLimiter_Logger::is_debug_enabled() ) { // Añade información extendida únicamente cuando el modo depuración está activo.
-            $log_context['data']   = $data; // Adjunta los datos completos que se intentaron persistir.
-            $log_context['result'] = $result; // Registra el valor devuelto por la operación de base de datos.
-            $log_context['query']  = isset( $wpdb->last_query ) ? $wpdb->last_query : ''; // Incluye la última consulta ejecutada cuando está disponible.
-            $log_context['db_error'] = isset( $wpdb->last_error ) ? $wpdb->last_error : ''; // Adjunta el posible error devuelto por la base de datos.
-        }
         CF7_OptionLimiter_Logger::log( 'limit_saved', $log_context, true ); // Registra la operación en el log incluso cuando la depuración está desactivada.
         return $success; // Devuelve true cuando la operación se completó correctamente.
     }

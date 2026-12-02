@@ -16,34 +16,11 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
     // Constante que define el nombre base de los archivos de log creados por el plugin.
     const LOG_FILENAME = 'cf7-option-limiter.log'; // Nombre fijo utilizado tanto para el archivo activo como para los históricos rotados.
 
-    // Conjunto de claves del contexto que se conservarán cuando la depuración detallada esté desactivada.
-    const MINIMAL_CONTEXT_KEYS = array( // Define las llaves que se mantendrán para el log mínimo.
-        'form_id', // Identificador del formulario afectado.
-        'field_name', // Nombre del campo involucrado en la regla.
-        'option_value', // Valor de la opción gestionada.
-        'hide_exhausted', // Indicador de ocultación de opciones agotadas.
-        'max_count', // Máximo configurado para la regla.
-        'current_count', // Contador actual registrado.
-        'operation', // Tipo de operación realizada en base de datos.
-        'success', // Resultado lógico de la operación.
-        'rule_id', // Identificador interno de la regla.
-        'action', // Acción administrativa solicitada.
-        'message', // Mensaje descriptivo asociado al evento.
-        'trace_id', // Identificador correlativo que permite enlazar todas las etapas del guardado.
-        'stage', // Paso concreto del proceso registrado para reconstruir la secuencia completa.
-        'enabled', // Indicador de activación para el modo depuración.
-        'previous_version', // Versión previa del plugin detectada.
-        'new_version', // Nueva versión registrada tras la actualización.
-        'table', // Tabla de base de datos involucrada en el evento.
-        'rows_affected', // Número de filas impactadas por la operación.
-        'raw_signature', // Firma hash de los datos recibidos antes de la sanitización.
-        'sanitized_signature', // Firma hash de los datos preparados para persistirlos.
-        'existing_signature', // Firma hash de la fila existente encontrada en base de datos.
-        'found', // Indicador booleano que resume si se localizó una fila previa.
-        'existing_id', // Identificador de la fila encontrada durante la consulta previa.
-        'db_error', // Mensaje de error devuelto por la base de datos.
-        'error', // Descripción de error genérica.
-        'status', // Código de estado asociado al evento.
+    // Permite exclusivamente identificadores y métricas numéricas de diagnóstico.
+    const MINIMAL_CONTEXT_KEYS = array(
+        'form_id', 'rule_id', 'existing_id', 'insert_id', 'max_count',
+        'current_count', 'rows_affected', 'hide_exhausted', 'status',
+        'success', 'found', 'enabled', 'changed_fields_count',
     );
 
     // Ruta absoluta al archivo de log que se actualizará con cada evento.
@@ -249,12 +226,11 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
     * @return array<string, mixed>
     */
     protected static function get_user_context() { // Método protegido que recopila datos del usuario actual.
-        $user_data = array( 'id' => 0, 'login' => 'desconocido' ); // Establece valores por defecto cuando no hay sesión.
+        $user_data = array( 'id' => 0, 'login' => 'omitido' ); // Conserva el identificador administrativo sin almacenar el alias.
         if ( function_exists( 'wp_get_current_user' ) ) { // Comprueba si WordPress expone la función para recuperar al usuario.
             $user = wp_get_current_user(); // Recupera la instancia del usuario actual.
             if ( $user && isset( $user->ID ) && $user->ID ) { // Comprueba que la instancia contenga un identificador válido.
                 $user_data['id']    = (int) $user->ID; // Guarda el identificador numérico del usuario.
-                $user_data['login'] = isset( $user->user_login ) ? (string) $user->user_login : $user_data['login']; // Guarda el nombre de usuario si está disponible.
                 return $user_data; // Devuelve el contexto completo cuando se identificó un usuario válido.
             }
         }
@@ -304,17 +280,33 @@ class CF7_OptionLimiter_Logger { // Declara la clase principal de logging del pl
     * @return array<string, mixed>
     */
     protected static function normalize_context( array $context, $debug ) { // Método protegido que ajusta el contexto según el modo activo.
-        if ( $debug ) { // Comprueba si debe conservarse toda la información disponible.
-            return $context; // Devuelve el contexto sin modificaciones para el modo depuración completo.
-        }
-        $allowed_keys = array_fill_keys( self::MINIMAL_CONTEXT_KEYS, true ); // Construye un mapa de claves permitidas para el log mínimo.
-        $filtered = array(); // Inicializa el arreglo que almacenará únicamente los valores permitidos.
-        foreach ( $context as $key => $value ) { // Recorre cada elemento del contexto original.
-            if ( isset( $allowed_keys[ $key ] ) ) { // Comprueba si la clave actual está permitida en el log mínimo.
-                $filtered[ $key ] = $value; // Conserva el valor asociado cuando está permitido.
+        // Aplica la misma minimización en modo normal y de depuración.
+        $allowed_keys = array_fill_keys( self::MINIMAL_CONTEXT_KEYS, true );
+        // Inicializa el contexto seguro sin conservar estructuras o texto arbitrario.
+        $filtered = array();
+        // Valida tanto la clave como el tipo de cada dato.
+        foreach ( $context as $key => $value ) {
+            // Conserva únicamente métricas enteras y booleanas explícitamente autorizadas.
+            if ( isset( $allowed_keys[ $key ] ) && ( is_int( $value ) || is_bool( $value ) ) ) {
+                $filtered[ $key ] = $value;
             }
         }
-        return empty( $filtered ) ? $context : $filtered; // Devuelve el contexto filtrado o el original cuando no se conservaron claves.
+        // Mantiene la correlación de eventos mediante el identificador generado por el plugin.
+        if ( isset( $context['trace_id'] ) && is_string( $context['trace_id'] ) && preg_match( '/^cf7ol_save_[a-f0-9]{13}\.[0-9]{8}$/D', $context['trace_id'] ) ) {
+            $filtered['trace_id'] = $context['trace_id'];
+        }
+        // Conserva únicamente operaciones conocidas sin aceptar texto libre.
+        if ( isset( $context['operation'] ) && in_array( $context['operation'], array( 'insert', 'update', 'delete' ), true ) ) {
+            $filtered['operation'] = $context['operation'];
+        }
+        // Registra versiones válidas sin permitir contenido arbitrario.
+        foreach ( array( 'previous_version', 'new_version' ) as $key ) {
+            if ( isset( $context[ $key ] ) && is_string( $context[ $key ] ) && preg_match( '/^[0-9]+\.[0-9]+\.[0-9]+$/D', $context[ $key ] ) ) {
+                $filtered[ $key ] = $context[ $key ];
+            }
+        }
+        // Devuelve siempre el resultado filtrado, aunque esté vacío.
+        return $filtered;
     }
 
     /**

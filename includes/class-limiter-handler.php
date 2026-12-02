@@ -445,6 +445,18 @@ class CF7_OptionLimiter_Limiter { // Declara la clase que contiene la lógica de
     */
     public static function ajax_check_availability() { // Método que responde a las peticiones AJAX del frontend.
         check_ajax_referer( self::$public_nonce_action, 'nonce' ); // Valida el nonce recibido para proteger la petición.
+        // Consume la cuota antes de acceder a los datos del formulario.
+        $rate_status = CF7_OptionLimiter_RateLimiter::check();
+        // Devuelve un error HTTP cuando el cliente supera la cuota o no hay almacenamiento disponible.
+        if ( 200 !== $rate_status ) {
+            // Informa del tiempo máximo de espera sin revelar identificadores internos.
+            if ( 429 === $rate_status ) {
+                header( 'Retry-After: 60' );
+            }
+            // El frontend ya muestra su aviso de error localizado.
+            wp_send_json_error( array( 'code' => 429 === $rate_status ? 'rate_limit_exceeded' : 'rate_limit_unavailable' ), $rate_status );
+            return;
+        }
         $form_id = isset( $_POST['form_id'] ) ? (int) $_POST['form_id'] : 0; // Recupera el identificador del formulario desde la petición.
         $field_name = isset( $_POST['field_name'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['field_name'] ) ) : ''; // Obtiene el nombre del campo a validar.
         $raw_values = isset( $_POST['values'] ) ? (array) $_POST['values'] : array(); // Recupera la lista de valores enviados para comprobar disponibilidad.

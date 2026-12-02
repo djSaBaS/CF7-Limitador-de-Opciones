@@ -3,7 +3,7 @@
 * Plugin Name: CF7 Option Limiter
 * Plugin URI: https://github.com/djSaBaS/CF7-Limitador-de-Opciones
 * Description: Amplía Contact Form 7 permitiendo limitar el número de selecciones por opción y mostrando mensajes personalizados cuando se agotan.
-* Version: 1.3.1
+* Version: 1.3.2
 * Author: Juan Antonio Sánchez Plaza
 * Author URI: https://www.linkedin.com/in/juanantoniosanchezplaza/
 * Text Domain: cf7-option-limiter
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) { // Comprueba si la constante base de WordPress e
 define( 'CF7_OPTION_LIMITER_DIR', plugin_dir_path( __FILE__ ) ); // Constante con el directorio físico del plugin.
 
 // Declara la versión actual del plugin para reutilizarla en recursos y pantallas.
-define( 'CF7_OPTION_LIMITER_VERSION', '1.3.1' ); // Sincroniza la versión real del plugin, los recursos estáticos y las migraciones.
+define( 'CF7_OPTION_LIMITER_VERSION', '1.3.2' ); // Sincroniza la versión real del plugin, los recursos estáticos y las migraciones.
 
 // Guarda el basename del plugin para reutilizarlo en filtros y enlaces personalizados.
 define( 'CF7_OPTION_LIMITER_BASENAME', plugin_basename( __FILE__ ) ); // Constante con el identificador único del plugin.

@@ -31,7 +31,7 @@ msgstr ""
 msgid "Acciones"
 msgstr ""
 
-#: /includes/class-logger.php:396
+#: /includes/class-logger.php:388
 msgid "Acción administrativa"
 msgstr ""
 
@@ -39,7 +39,7 @@ msgstr ""
 msgid "Activar modo de depuración detallado"
 msgstr ""
 
-#: /includes/class-logger.php:416
+#: /includes/class-logger.php:408
 msgid "Actualización del plugin"
 msgstr ""
 
@@ -87,7 +87,7 @@ msgstr ""
 msgid "Configura los límites directamente desde el editor para mantener sincronizados los valores con este formulario."
 msgstr ""
 
-#: /includes/class-logger.php:402
+#: /includes/class-logger.php:394
 msgid "Consulta previa de límite"
 msgstr ""
 
@@ -107,7 +107,7 @@ msgstr ""
 msgid "Cuando no se marque, las opciones agotadas seguirán visibles pero se bloquearán al intentar seleccionarlas."
 msgstr ""
 
-#: /includes/class-logger.php:400
+#: /includes/class-logger.php:392
 msgid "Datos sanitizados para guardado"
 msgstr ""
 
@@ -131,7 +131,7 @@ msgstr ""
 msgid "Editar límite en el formulario de Contact Form 7"
 msgstr ""
 
-#: /includes/class-logger.php:404
+#: /includes/class-logger.php:396
 msgid "Ejecución de guardado en base de datos"
 msgstr ""
 
@@ -143,7 +143,7 @@ msgstr ""
 msgid "El archivo completo se encuentra en: %s"
 msgstr ""
 
-#: /includes/class-logger.php:94
+#: /includes/class-logger.php:71
 msgid "El archivo de log existe pero no es escribible por el servidor."
 msgstr ""
 
@@ -179,7 +179,7 @@ msgstr ""
 msgid "El modo de depuración está desactivado; se muestra el log mínimo con los eventos esenciales."
 msgstr ""
 
-#: /includes/class-logger.php:87
+#: /includes/class-logger.php:64
 msgid "El plugin no pudo crear el archivo de log en el directorio seleccionado."
 msgstr ""
 
@@ -187,7 +187,7 @@ msgstr ""
 msgid "Elige primero un campo y, después, selecciona la opción concreta desde este desplegable."
 msgstr ""
 
-#: /includes/class-logger.php:394
+#: /includes/class-logger.php:386
 msgid "Eliminación de regla"
 msgstr ""
 
@@ -199,7 +199,7 @@ msgstr ""
 msgid "Eliminar definitivamente esta regla"
 msgstr ""
 
-#: /includes/class-logger.php:408
+#: /includes/class-logger.php:400
 msgid "Error durante el guardado"
 msgstr ""
 
@@ -211,7 +211,7 @@ msgstr ""
 msgid "Este formulario aún no tiene límites configurados."
 msgstr ""
 
-#: /includes/class-logger.php:420
+#: /includes/class-logger.php:412
 msgid "Evento %s"
 msgstr ""
 
@@ -247,11 +247,11 @@ msgstr ""
 msgid "Gestionar límites para este formulario"
 msgstr ""
 
-#: /includes/class-logger.php:406
+#: /includes/class-logger.php:398
 msgid "Guardado completado"
 msgstr ""
 
-#: /includes/class-logger.php:392
+#: /includes/class-logger.php:384
 msgid "Guardado de regla"
 msgstr ""
 
@@ -267,11 +267,11 @@ msgstr ""
 msgid "Guardar preferencia de depuración"
 msgstr ""
 
-#: /includes/class-logger.php:398
+#: /includes/class-logger.php:390
 msgid "Inicio de guardado de límite"
 msgstr ""
 
-#: /includes/class-logger.php:414
+#: /includes/class-logger.php:406
 msgid "Instalación del plugin"
 msgstr ""
 
@@ -291,11 +291,11 @@ msgstr ""
 msgid "La opción original ya no está disponible en el formulario. Selecciona otra opción antes de guardar la regla."
 msgstr ""
 
-#: /includes/class-repository.php:279
+#: /includes/class-repository.php:266
 msgid "La operación de guardado ha fallado, revisa los detalles adjuntos."
 msgstr ""
 
-#: /includes/class-repository.php:279
+#: /includes/class-repository.php:266
 msgid "La operación de guardado se completó correctamente."
 msgstr ""
 
@@ -335,7 +335,7 @@ msgstr ""
 msgid "Los datos enviados están vacíos o en formato no válido."
 msgstr ""
 
-#: /includes/class-repository.php:200
+#: /includes/class-repository.php:195
 msgid "Los datos han sido sanitizados y normalizados para su almacenamiento."
 msgstr ""
 
@@ -363,11 +363,11 @@ msgstr ""
 msgid "Modo de depuración y registro"
 msgstr ""
 
-#: /includes/class-logger.php:410
+#: /includes/class-logger.php:402
 msgid "Modo depuración activado"
 msgstr ""
 
-#: /includes/class-logger.php:412
+#: /includes/class-logger.php:404
 msgid "Modo depuración desactivado"
 msgstr ""
 
@@ -439,7 +439,7 @@ msgstr ""
 msgid "No se pudo obtener la sumisión de Contact Form 7."
 msgstr ""
 
-#: /includes/class-logger.php:80
+#: /includes/class-logger.php:57
 msgid "No se pudo preparar el archivo de log porque ninguna ruta es escribible."
 msgstr ""
 
@@ -511,7 +511,7 @@ msgstr ""
 msgid "Permisos insuficientes."
 msgstr ""
 
-#: /includes/class-limiter-handler.php:453
+#: /includes/class-limiter-handler.php:465
 msgid "Petición incompleta para comprobar la disponibilidad."
 msgstr ""
 
@@ -555,19 +555,19 @@ msgstr ""
 msgid "Reinicio automático por periodo."
 msgstr ""
 
-#: /includes/class-logger.php:418
+#: /includes/class-logger.php:410
 msgid "Reinicio de contadores"
 msgstr ""
 
-#: /includes/class-repository.php:313
+#: /includes/class-repository.php:293
 msgid "Resumen final del guardado de límite tras ejecutar todas las etapas."
 msgstr ""
 
-#: /includes/class-repository.php:218
+#: /includes/class-repository.php:209
 msgid "Se ha completado la consulta previa para determinar si la fila ya existe."
 msgstr ""
 
-#: /includes/class-repository.php:174
+#: /includes/class-repository.php:173
 msgid "Se ha recibido una petición para guardar un límite y comienza la preparación."
 msgstr ""
 
@@ -583,7 +583,7 @@ msgstr ""
 msgid "Se rechazó la petición de guardado por datos incompletos."
 msgstr ""
 
-#: /includes/class-repository.php:235
+#: /includes/class-repository.php:224
 msgid "Se va a ejecutar la operación sobre la base de datos con los datos preparados."
 msgstr ""
 
@@ -615,7 +615,7 @@ msgstr ""
 msgid "Selección registrada y contador actualizado."
 msgstr ""
 
-#: /includes/class-logger.php:335
+#: /includes/class-logger.php:327
 msgid "Sin detalles adicionales"
 msgstr ""
 
