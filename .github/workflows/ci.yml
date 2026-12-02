@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    name: PHP lint, harness tests and version check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: none
+
+      - name: PHP syntax check (php -l) on all PHP files
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            out=$(php -l "$f" 2>&1) || status=1
+            echo "$out"
+          done < <(find . -path ./node_modules -prune -o -path ./vendor -prune -o -type f -name '*.php' -print0)
+          exit $status
+
+      - name: Run test harness (covers migrations and core flows)
+        run: php tests/run-tests.php
+
+      - name: Verify plugin version is synchronized
+        run: php scripts/check-version.php
+
+      - name: Install Composer dependencies (PHPUnit + Brain\Monkey)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPUnit unit tests (Fase 3 Lote 5, parallel to harness)
+        run: php vendor/bin/phpunit --no-coverage
+
+      - name: Verify .pot is up to date
+        run: |
+          php scripts/make-pot.php
+          git diff --exit-code languages/cf7-option-limiter.pot || (echo ".pot desactualizado: ejecuta 'php scripts/make-pot.php' y commitea el resultado" && exit 1)
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install build dependencies and minify JS
+        run: |
+          npm ci
+          npm run build:js
+          git diff --exit-code assets/admin.min.js assets/frontend-check.min.js || (echo "Los .min.js estan desactualizados: ejecuta 'npm run build:js' y commitea el resultado" && exit 1)

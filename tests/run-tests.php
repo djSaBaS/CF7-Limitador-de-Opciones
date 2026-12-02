@@ -389,6 +389,23 @@ if ( ! function_exists( 'current_user_can' ) ) { // Comprueba si current_user_ca
         return true; // Concede el resto de capacidades por defecto para no interferir con otras comprobaciones.
     }
 }
+if ( ! function_exists( 'apply_filters' ) ) { // Comprueba si apply_filters no existe en el entorno de pruebas.
+    /**
+     * Declara un sustituto que devuelve el valor sin modificar.
+     *
+     * Explicación:
+     * - En las pruebas no hay filtros de WordPress registrados, así que se retorna el valor original.
+     * - Permite que el código del plugin use apply_filters (p. ej. cf7_option_limiter_required_capability) sin fallar.
+     *
+     * @param mixed $tag   Nombre del filtro (no utilizado en pruebas).
+     * @param mixed $value Valor que el filtro debería poder modificar.
+     *
+     * @return mixed El mismo valor recibido.
+     */
+    function apply_filters( $tag, $value ) { // Declara la función stub que no altera el valor.
+        return $value; // Devuelve el valor sin cambios porque no hay filtros registrados en el arnés.
+    }
+}
 if ( ! function_exists( 'check_ajax_referer' ) ) { // Comprueba si check_ajax_referer no existe.
     /**
     * Declara un sustituto vacío.
@@ -531,6 +548,20 @@ if ( ! function_exists( 'plugin_dir_url' ) ) { // Comprueba si plugin_dir_url no
     */
     function plugin_dir_url() { // Declara un sustituto sencillo.
         return 'http://example.com/plugin/'; // Devuelve una URL fija suficiente para pruebas lógicas.
+    }
+}
+if ( ! function_exists( 'load_plugin_textdomain' ) ) { // Comprueba si load_plugin_textdomain no está disponible durante las pruebas.
+    /**
+     * Declara un sustituto que simula la carga del dominio de texto.
+     *
+     * @param string $domain   Dominio de traducción.
+     * @param string $override Ruta personalizada (no usada en el stub).
+     * @param string $path     Ruta relativa a los archivos de idioma.
+     *
+     * @return bool Siempre true en el entorno de pruebas.
+     */
+    function load_plugin_textdomain( $domain = '', $override = false, $path = '' ) { // Declara un sustituto que replica el comportamiento original.
+        return true; // Simula que la carga del dominio de texto fue exitosa.
     }
 }
 if ( ! function_exists( 'wp_upload_dir' ) ) { // Comprueba si wp_upload_dir no está disponible en el entorno de pruebas.
@@ -2328,28 +2359,7 @@ if ( false === $visiblePosition ) { // Comprueba que la opción visible siga est
 if ( strpos( $renderedTag->labels[ $visiblePosition ], 'agotada temporalmente' ) === false ) { // Verifica que la etiqueta incluya la nota de agotamiento.
     throw new RuntimeException( 'filter_form_tag debería añadir la nota informativa cuando la opción agotada permanece visible.' ); // Falla si la etiqueta no refleja el nuevo comportamiento.
 }
-$wpdb->expected_rows = array(); // Restablece el mapa de reglas para no interferir con pruebas futuras.
 $wpdb->expected_rows = array(); // Limpia el mapa de filas simuladas.
-
-$overridesList = CF7_OptionLimiter_DB::get_all_overrides(); // Recupera todas las excepciones disponibles.
-if ( ! empty( $overridesList ) ) { // Comprueba que el listado esté vacío tras retirar la característica.
-    throw new RuntimeException( 'get_all_overrides debería devolver un arreglo vacío tras eliminar las excepciones por página.' ); // Lanza excepción si aún se devuelven registros.
-}
-if ( null !== CF7_OptionLimiter_DB::get_override( 1, 'habitacion', 'suite', 99 ) ) { // Solicita una excepción concreta.
-    throw new RuntimeException( 'get_override debería devolver null cuando las excepciones están deshabilitadas.' ); // Falla si se devuelve algún dato.
-}
-if ( ! empty( CF7_OptionLimiter_DB::get_overrides_for_field( 1, 'habitacion' ) ) ) { // Recupera todas las excepciones por campo.
-    throw new RuntimeException( 'get_overrides_for_field debería devolver un arreglo vacío tras la eliminación de excepciones.' ); // Lanza excepción si existen resultados.
-}
-if ( ! empty( CF7_OptionLimiter_DB::get_overrides_for_options( 1, 'habitacion', array( 'suite' ), 99 ) ) ) { // Recupera excepciones en bloque.
-    throw new RuntimeException( 'get_overrides_for_options debería devolver un arreglo vacío tras retirar la funcionalidad.' ); // Informa si aún se devuelven datos.
-}
-if ( CF7_OptionLimiter_DB::upsert_override( array() ) ) { // Intenta guardar una excepción.
-    throw new RuntimeException( 'upsert_override debería devolver false porque las excepciones ya no se almacenan.' ); // Falla si se considera exitosa la operación.
-}
-if ( CF7_OptionLimiter_DB::increment_override_counter( 1, 'habitacion', 'suite', 99 ) ) { // Intenta incrementar un contador de excepción inexistente.
-    throw new RuntimeException( 'increment_override_counter debería devolver false al haber retirado las excepciones.' ); // Lanza excepción si la operación aparenta éxito.
-}
 
 $wpdb->expected_rows = array( '1|habitacion|suite' => array( // Configura la fila global que devolverá get_limit.
     'max_count'     => 5, // Máximo global permitido.
@@ -2583,7 +2593,7 @@ CF7_OptionLimiter_DB::deactivate(); // Ejecuta la desactivación simulada para c
 if ( get_option( CF7_OptionLimiter_DB::CLEANUP_OPTION ) !== null ) { // Verifica que la preferencia se eliminó tras la desactivación.
     throw new RuntimeException( 'deactivate debería eliminar la opción de preferencia una vez procesada.' ); // Lanza excepción si la opción persiste.
 }
-if ( count( $wpdb->executed_queries ) < 2 ) { // Comprueba que se hayan ejecutado las consultas de limpieza sobre ambas tablas.
+if ( count( $wpdb->executed_queries ) < 1 ) { // Comprueba que se hayan ejecutado las consultas de limpieza sobre la tabla principal (overrides eliminados en v1.3.1).
     throw new RuntimeException( 'deactivate debería lanzar consultas de borrado sobre todas las tablas gestionadas.' ); // Indica el fallo si no se detectan las consultas esperadas.
 }
 update_option( CF7_OptionLimiter_DB::CLEANUP_OPTION, 'remove' ); // Restablece la preferencia para simular el proceso de desinstalación.
@@ -2592,7 +2602,7 @@ CF7_OptionLimiter_DB::uninstall(); // Ejecuta la rutina de desinstalación.
 if ( get_option( CF7_OptionLimiter_DB::CLEANUP_OPTION ) !== null ) { // Comprueba que la preferencia se elimine tras la desinstalación.
     throw new RuntimeException( 'uninstall debería eliminar cualquier preferencia residual tras el borrado del plugin.' ); // Informa si la opción persiste.
 }
-if ( count( $wpdb->executed_queries ) < 2 ) { // Comprueba que la desinstalación también ejecute la limpieza de tablas.
+if ( count( $wpdb->executed_queries ) < 1 ) { // Comprueba que la desinstalación también ejecute la limpieza de la tabla principal (overrides eliminados en v1.3.1).
     throw new RuntimeException( 'uninstall debería ejecutar las mismas consultas de limpieza que la desactivación cuando la preferencia es remove.' ); // Lanza excepción si no se ejecutaron ambas consultas.
 }
 

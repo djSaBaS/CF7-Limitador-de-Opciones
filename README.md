@@ -101,7 +101,7 @@ Este proyecto está destinado a ser utilizado exclusivamente dentro de la empres
 
 ## 📬 Contacto
 Autor: Juan Antonio Sánchez Plaza
-📧 juanantoniosanchezplaza@hotmail.com 📧 jasanchez@humanitaseducacion.com
+Consultas y sugerencias: [GitHub Issues](https://github.com/djSaBaS/CF7-Limitador-de-Opciones/issues).
 
 ## 💙 Agradecimientos
-A todos los compañeros de Humanitas Centros Educativos (HCE) y Consultora de Educación y Sistemas (CEYS), en especial al equipo de Sistemas (Juan Fernández y David Durán) y a las compañeras de MKT por su colaboración y pruebas.
+Gracias a todas las personas que han contribuido con pruebas, sugerencias y mejoras del plugin.

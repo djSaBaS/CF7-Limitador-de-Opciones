@@ -1,0 +1,23 @@
+# Ejecuta las pruebas PHP del plugin en cada push y pull request.
+on:
+  push: # Vigila todos los commits enviados a cualquier rama.
+  pull_request: # Verifica cada solicitud de extracción.
+
+name: Pruebas PHP
+
+jobs:
+  tests:
+    name: Ejecutar tests de PHP # Nombre descriptivo del job para GitHub Actions.
+    runs-on: ubuntu-latest # Utiliza la imagen estable de Ubuntu con PHP disponible.
+    steps:
+      - name: Checkout del repositorio # Obtiene el código del repositorio actual.
+        uses: actions/checkout@v4 # Acción oficial para clonar el repo.
+      - name: Configurar PHP 8.1 # Instala la versión requerida de PHP.
+        uses: shivammathur/setup-php@v2 # Acción que prepara PHP en el runner.
+        with:
+          php-version: '8.1' # Define la versión concreta a instalar.
+          coverage: none # Evita instalar herramientas de cobertura para agilizar el flujo.
+      - name: Analizar sintaxis PHP # Ejecuta el lint para detectar errores antes de correr pruebas.
+        run: find . -name "*.php" -print0 | xargs -0 -n1 php -l # Recorre todos los archivos PHP y valida su sintaxis.
+      - name: Ejecutar pruebas unitarias # Lanza el script de pruebas del plugin.
+        run: php tests/run-tests.php # Ejecuta el runner personalizado incluido en el repositorio.

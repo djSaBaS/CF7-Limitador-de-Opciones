@@ -1,5 +1,9 @@
 # Informe de Auditoría de Seguridad - Sentinel 🛡️
 
+## Alcance y estado
+
+Este informe corresponde a una revisión anterior. No certifica la seguridad de la versión 1.3.1. La revisión estática de la versión 1.3.1 mantiene pendientes la minimización de datos del registro de depuración y la limitación de frecuencia del endpoint público. La lógica de persistencia se encuentra ahora en `includes/class-repository.php`. Se requiere una nueva auditoría y pruebas antes de considerar resueltos los hallazgos.
+
 ## Resumen Ejecutivo
 
 La auditoría de seguridad del plugin "CF7 Option Limiter" ha concluido. El código demuestra un alto nivel de madurez en seguridad, con una implementación robusta de las defensas contra vulnerabilidades comunes como Inyección SQL, Cross-Site Scripting (XSS) y Cross-Site Request Forgery (CSRF).

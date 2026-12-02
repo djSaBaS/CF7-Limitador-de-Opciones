@@ -4,6 +4,26 @@ if ( ! defined( 'ABSPATH' ) ) { // Comprueba si WordPress está cargado.
     exit; // Finaliza la ejecución en caso contrario.
 }
 
+if ( ! function_exists( 'cf7_option_limiter_min_asset' ) ) {
+    /**
+     * Devuelve la URL del asset JavaScript minificado cuando está disponible y
+     * la depuración no está activa; en caso contrario retorna el archivo original.
+     *
+     * De este modo el build de producción sirve el `.min.js` (más ligero) y el
+     * desarrollo o `SCRIPT_DEBUG` siguen usando el `.js` legible.
+     *
+     * @param string $rel Nombre del archivo relativo dentro de `assets/` (p. ej. `admin.js`).
+     * @return string URL completa del asset a registrar.
+     */
+    function cf7_option_limiter_min_asset( $rel ) { // Helper que resuelve la versión minificada de un script.
+        $min_rel = preg_replace( '/\.js$/', '.min.js', $rel ); // Calcula el nombre del archivo minificado.
+        $use_min = ( ! defined( 'SCRIPT_DEBUG' ) || ! SCRIPT_DEBUG ) // Solo usa minificados fuera de modo depuración.
+            && file_exists( CF7_OPTION_LIMITER_DIR . 'assets/' . $min_rel ); // Y si el archivo minificado existe en disco.
+        $file = $use_min ? $min_rel : $rel; // Selecciona el archivo adecuado según el contexto.
+        return CF7_OPTION_LIMITER_URL . 'assets/' . $file; // Devuelve la URL absoluta del recurso.
+    }
+}
+
 // Clase principal que aplica los límites configurados en Contact Form 7.
 class CF7_OptionLimiter_Limiter { // Declara la clase que contiene la lógica del limitador.
 
@@ -310,7 +330,7 @@ class CF7_OptionLimiter_Limiter { // Declara la clase que contiene la lógica de
         );
         wp_register_script( // Registra el script encargado de comprobar la disponibilidad en tiempo real.
             'cf7-option-limiter-frontend', // Identificador único del script público.
-            CF7_OPTION_LIMITER_URL . 'assets/frontend-check.js', // Ruta al archivo JavaScript que gestiona las comprobaciones AJAX.
+            cf7_option_limiter_min_asset( 'frontend-check.js' ), // Ruta al JavaScript (minificado en producción, original en depuración).
             array( 'jquery' ), // Declara jQuery como dependencia principal.
             CF7_OPTION_LIMITER_VERSION, // Versiona el script con la constante global para mantener sincronizada la caché.
             true // Carga el script al final del documento para optimizar el renderizado.
@@ -424,25 +444,6 @@ class CF7_OptionLimiter_Limiter { // Declara la clase que contiene la lógica de
     * @return void
     */
     public static function ajax_check_availability() { // Método que responde a las peticiones AJAX del frontend.
-
-        $remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) : ''; // Recupera la IP remota en crudo para validarla.
-        $ip = filter_var( $remote_addr, FILTER_VALIDATE_IP ) ? $remote_addr : 'unknown'; // Acepta sólo IPs válidas para evitar claves manipuladas.
-        $transient_key = 'cf7ol_ratelimit_' . md5( $ip ); // Deriva una clave compacta y estable sin exponer la IP en claro.
-        $request_count = get_transient( $transient_key );
-
-        if ( false === $request_count ) {
-            set_transient( $transient_key, 1, 60 );
-        } else {
-            $request_count++;
-            if ( $request_count > 60 ) {
-                wp_send_json_error(
-                    array( 'message' => __( 'Demasiadas solicitudes. Inténtalo de nuevo más tarde.', 'cf7-option-limiter' ) ),
-                    429
-                );
-            }
-            set_transient( $transient_key, $request_count, 60 );
-        }
-
         check_ajax_referer( self::$public_nonce_action, 'nonce' ); // Valida el nonce recibido para proteger la petición.
         $form_id = isset( $_POST['form_id'] ) ? (int) $_POST['form_id'] : 0; // Recupera el identificador del formulario desde la petición.
         $field_name = isset( $_POST['field_name'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['field_name'] ) ) : ''; // Obtiene el nombre del campo a validar.

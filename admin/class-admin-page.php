@@ -11,6 +11,20 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     const MENU_SLUG = 'cf7-option-limiter'; // Define el identificador del submenú dentro de Contact Form 7.
 
     /**
+     * Devuelve la capacidad (capability) mínima requerida para gestionar el plugin.
+     *
+     * Explicación:
+     * - Por defecto se usa `manage_options` (administradores) para no romper sitios existentes.
+     * - Se expone un filtro `cf7_option_limiter_required_capability` para que quien lo desee
+     *   pueda delegar la gestión a editores de formularios con `wpcf7_edit_contact_form`.
+     *
+     * @return string
+     */
+    protected static function required_capability(): string { // Centraliza la capacidad requerida y la hace configurable.
+        return (string) apply_filters( 'cf7_option_limiter_required_capability', 'manage_options' ); // Permite sobreescribir la capacidad sin tocar el código.
+    }
+
+    /**
     * Configura los puntos de entrada del panel de administración del plugin.
     *
     * Explicación:
@@ -29,6 +43,7 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
         add_action( 'admin_post_cf7_option_limiter_toggle_debug', array( __CLASS__, 'handle_toggle_debug' ) ); // Gestiona el cambio de estado del modo depuración desde el panel principal.
         add_action( 'wp_ajax_cf7_option_limiter_scan_form', array( __CLASS__, 'ajax_scan_form' ) ); // Provee datos de formularios mediante AJAX.
         add_action( 'wp_ajax_cf7_option_limiter_save_rule', array( __CLASS__, 'ajax_save_rule' ) ); // Expone un endpoint AJAX autenticado para guardar reglas sin recargar la página.
+        add_action( 'wp_ajax_cf7_option_limiter_fetch_rules', array( __CLASS__, 'ajax_fetch_rules' ) ); // Devuelve el cuerpo de la tabla y la paginación filtradas por AJAX.
     }
 
     /**
@@ -46,7 +61,7 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
             'wpcf7', // Slug del menú padre perteneciente a Contact Form 7.
             __( 'Option Limiter', 'cf7-option-limiter' ), // Título de la página que se mostrará en la parte superior.
             __( 'Option Limiter', 'cf7-option-limiter' ), // Texto del enlace del menú lateral.
-            'manage_options', // Capacidad requerida para acceder a la página.
+            self::required_capability(), // Capacidad requerida para acceder a la página (filtrable).
             self::MENU_SLUG, // Slug único para la página de opciones del plugin.
             array( __CLASS__, 'render_page' ) // Callback que renderiza el contenido de la página.
         );
@@ -94,13 +109,13 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     * @return void
     */
     public static function render_page() { // Método encargado de generar el HTML de la página de ajustes.
-        if ( ! current_user_can( 'manage_options' ) ) { // Comprueba permisos antes de mostrar contenido.
+        if ( ! current_user_can( self::required_capability() ) ) { // Comprueba permisos antes de mostrar contenido.
             wp_die( esc_html__( 'No tienes permisos suficientes para acceder a esta página.', 'cf7-option-limiter' ) ); // Muestra un mensaje de error si el usuario no tiene permisos.
         }
         $forms = self::get_forms(); // Obtiene la lista de formularios de Contact Form 7 para resolver títulos en la tabla.
         $selected_form = isset( $_GET['form_filter'] ) ? (int) $_GET['form_filter'] : 0; // Recupera el formulario seleccionado en el filtro o cero si no se aplicó ninguno.
         $current_page = isset( $_GET['ol_page'] ) ? max( 1, (int) $_GET['ol_page'] ) : 1; // Determina la página actual para la paginación garantizando que sea al menos 1.
-        $per_page = 10; // Define la cantidad de elementos por página solicitada en los requisitos.
+        $per_page = (int) apply_filters( 'cf7_option_limiter_per_page', 10 ); // Cantidad de elementos por página, configurable mediante el filtro (default 10 de los requisitos).
         $offset = ( $current_page - 1 ) * $per_page; // Calcula el desplazamiento en función de la página actual.
         $rules = CF7_OptionLimiter_DB::get_limits_filtered( $selected_form, $per_page, $offset ); // Recupera únicamente las reglas que corresponden al filtro y a la página en curso.
         $total_rules = CF7_OptionLimiter_DB::count_limits( $selected_form ); // Calcula el número total de reglas disponibles para construir la paginación.
@@ -190,59 +205,12 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
                             <th><?php echo esc_html__( 'Acciones', 'cf7-option-limiter' ); ?></th> <!-- Encabezado para acciones disponibles. -->
                         </tr>
                     </thead>
-                    <tbody> <!-- Cuerpo de la tabla. -->
-                        <?php if ( empty( $rules ) ) : ?>
-                            <tr class="cf7-ol-empty-row"> <!-- Fila única que indica ausencia de datos y se identifica para poder eliminarla dinámicamente cuando se cree la primera regla. -->
-                                <td colspan="9"><?php echo esc_html__( 'Aún no se han configurado límites para los criterios seleccionados.', 'cf7-option-limiter' ); ?></td> <!-- Mensaje informativo cuando no hay resultados en el filtro aplicado. -->
-                            </tr>
-                        <?php else : ?>
-                            <?php foreach ( $rules as $rule ) : ?>
-                                <tr data-rule-id="<?php echo esc_attr( $rule['id'] ); ?>"> <!-- Fila individual de la tabla identificada por el ID de la regla para permitir actualizaciones dinámicas desde JavaScript. -->
-                                    <td><?php echo esc_html( self::get_form_title( $rule['form_id'], $forms ) ); ?></td> <!-- Muestra el título del formulario según la lista disponible. -->
-                                    <td><?php echo esc_html( $rule['field_name'] ); ?></td> <!-- Muestra el nombre del campo. -->
-                                    <td><?php echo esc_html( $rule['option_value'] ); ?></td> <!-- Muestra el valor de la opción. -->
-                                    <td><?php echo esc_html( $rule['hide_exhausted'] ? __( 'Sí', 'cf7-option-limiter' ) : __( 'No', 'cf7-option-limiter' ) ); ?></td> <!-- Indica si la opción se ocultará al agotarse. -->
-                                    <td><?php echo esc_html( $rule['max_count'] ); ?></td> <!-- Indica el máximo permitido. -->
-                                    <td><?php echo esc_html( $rule['current_count'] ); ?></td> <!-- Indica el contador actual. -->
-                                    <td><?php echo esc_html( self::get_period_label( $rule['limit_period'] ) ); ?></td> <!-- Traduce el periodo configurado. -->
-                                    <td><?php echo esc_html( $rule['custom_message'] ); ?></td> <!-- Muestra el mensaje personalizado si existe. -->
-                                    <td> <!-- Columna de acciones. -->
-                                        <?php
-                                        $edit_url = add_query_arg( // Calcula la URL del editor de Contact Form 7 con la pestaña del limitador activa.
-                                            array(
-                                                'page'        => 'wpcf7', // Slug del menú principal de Contact Form 7.
-                                                'post'        => (int) $rule['form_id'], // Identificador del formulario asociado a la regla.
-                                                'active-tab'  => 'cf7-option-limiter', // Solicita mostrar la pestaña del limitador inmediatamente.
-                                                'cf7_ol_rule' => (int) $rule['id'], // Identificador de la regla que se desea editar dentro del editor.
-                                            ),
-                                            admin_url( 'admin.php' ) // Base del área de administración de WordPress.
-                                        );
-                                        $edit_label = esc_attr__( 'Editar límite en el formulario de Contact Form 7', 'cf7-option-limiter' ); // Traduce el texto descriptivo del icono de edición.
-                                        ?>
-                                        <a class="button cf7-option-limiter-action-button" href="<?php echo esc_url( $edit_url ); ?>" title="<?php echo $edit_label; ?>" aria-label="<?php echo $edit_label; ?>"> <!-- Enlace icónico que abre la regla en el editor original. -->
-                                            <span class="dashicons dashicons-edit"></span> <!-- Icono visual de edición proporcionado por Dashicons. -->
-                                            <span class="screen-reader-text"><?php echo esc_html( $edit_label ); ?></span> <!-- Texto descriptivo exclusivo para lector de pantalla. -->
-                                        </a>
-                                        <?php echo self::render_release_form( $rule, $redirect_to ); // Inserta el formulario encapsulado que libera manualmente un uso manteniendo el mismo formato en todas las filas. ?>
-                                        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cf7-option-limiter-inline-form"> <!-- Formulario para eliminar la regla. -->
-                                            <?php wp_nonce_field( 'cf7_option_limiter_delete', 'cf7_option_limiter_delete_nonce' ); ?> <!-- Nonce de seguridad para el borrado. -->
-                                            <input type="hidden" name="action" value="cf7_option_limiter_delete" /> <!-- Acción admin-post correspondiente. -->
-                                            <input type="hidden" name="rule_id" value="<?php echo esc_attr( $rule['id'] ); ?>" /> <!-- Identificador de la regla a eliminar. -->
-                                            <input type="hidden" name="redirect_to" value="<?php echo esc_url( $redirect_to ); ?>" /> <!-- Redirección de retorno tras eliminar la regla conservando filtros. -->
-                                            <?php $delete_label = esc_attr__( 'Eliminar definitivamente esta regla', 'cf7-option-limiter' ); // Traduce la descripción del botón de borrado para utilizarla en atributos accesibles. ?>
-                                            <button type="submit" class="button button-secondary cf7-option-limiter-action-button" title="<?php echo $delete_label; ?>" aria-label="<?php echo $delete_label; ?>" onclick="return confirm('<?php echo esc_js( __( '¿Seguro que deseas eliminar esta regla?', 'cf7-option-limiter' ) ); ?>');"> <!-- Botón que inicia la eliminación tras confirmación. -->
-                                                <span class="dashicons dashicons-trash"></span> <!-- Icono de papelera que identifica la acción destructiva. -->
-                                                <span class="screen-reader-text"><?php echo esc_html( $delete_label ); ?></span> <!-- Texto accesible que describe la acción al lector de pantalla. -->
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                    <tbody id="cf7-option-limiter-rules-body"> <!-- Cuerpo de la tabla, identificado para recargas AJAX. -->
+                        <?php include CF7_OPTION_LIMITER_DIR . 'admin/views/rules-table-body.php'; ?>
                     </tbody>
                 </table>
-                <?php if ( $total_pages > 1 ) : ?>
-                    <div class="tablenav cf7-option-limiter-pagination"> <!-- Contenedor que alberga la navegación entre páginas. -->
+                <div class="tablenav cf7-option-limiter-pagination" id="cf7-option-limiter-pagination"> <!-- Contenedor siempre presente para recargas AJAX; se rellena solo cuando hay más de una página. -->
+                    <?php if ( $total_pages > 1 ) : ?>
                         <div class="tablenav-pages"> <!-- Sección estándar de paginación utilizada en el administrador. -->
                             <span class="displaying-num"><?php echo esc_html( sprintf( __( '%d reglas en total', 'cf7-option-limiter' ), $total_rules ) ); ?></span> <!-- Texto que informa del número total de reglas encontradas. -->
                             <?php
@@ -253,17 +221,17 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
                             $base_url = add_query_arg( $base_args, admin_url( 'admin.php' ) ); // Construye la URL base reutilizada por los enlaces.
                             if ( $current_page > 1 ) { // Comprueba si existe una página anterior disponible.
                                 $prev_url = add_query_arg( 'ol_page', $current_page - 1, $base_url ); // Calcula la URL de la página anterior.
-                                echo '<a class="prev-page" href="' . esc_url( $prev_url ) . '">&lsaquo;</a>'; // Imprime el enlace hacia la página anterior usando el símbolo estándar.
+                                echo '<a class="prev-page" href="' . esc_url( $prev_url ) . '" data-ol-page="' . ( $current_page - 1 ) . '">&lsaquo;</a>'; // Imprime el enlace hacia la página anterior con atributo data para el JS.
                             }
                             echo '<span class="paging-input">' . esc_html( sprintf( __( 'Página %1$d de %2$d', 'cf7-option-limiter' ), $current_page, $total_pages ) ) . '</span>'; // Muestra el indicador de página actual.
                             if ( $current_page < $total_pages ) { // Comprueba si existe una página posterior disponible.
                                 $next_url = add_query_arg( 'ol_page', $current_page + 1, $base_url ); // Calcula la URL de la página siguiente.
-                                echo '<a class="next-page" href="' . esc_url( $next_url ) . '">&rsaquo;</a>'; // Imprime el enlace hacia la página siguiente usando el símbolo estándar.
+                                echo '<a class="next-page" href="' . esc_url( $next_url ) . '" data-ol-page="' . ( $current_page + 1 ) . '">&rsaquo;</a>'; // Imprime el enlace hacia la página siguiente con atributo data para el JS.
                             }
                             ?>
                         </div>
-                    </div>
-                <?php endif; ?>
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="cf7-option-limiter-panel cf7-option-limiter-debug"> <!-- Contenedor dedicado al control del modo depuración y al visor del log en texto plano. -->
                 <h2><?php echo esc_html__( 'Modo de depuración y registro', 'cf7-option-limiter' ); ?></h2> <!-- Título que agrupa la preferencia y el visor del log. -->
@@ -347,6 +315,63 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return string
     */
+    /**
+     * Devuelve el cuerpo de la tabla de reglas y la paginación filtradas mediante AJAX.
+     *
+     * Explicación:
+     * - Permite recargar únicamente la tabla al filtrar o paginar sin recargar la página completa.
+     * - Reutiliza la misma lógica de consulta y el partial `admin/views/rules-table-body.php`.
+     *
+     * @return void
+     */
+    public static function ajax_fetch_rules() { // Endpoint AJAX que refresca la tabla de reglas.
+        if ( ! current_user_can( self::required_capability() ) ) { // Comprueba permisos antes de procesar.
+            wp_die( esc_html__( 'No tienes permisos suficientes para acceder a esta página.', 'cf7-option-limiter' ) ); // Finaliza con error de permisos.
+        }
+        check_ajax_referer( 'cf7_option_limiter_ajax', 'nonce' ); // Valida el nonce enviado por el script de administración.
+        $forms = self::get_forms(); // Obtiene la lista de formularios para resolver títulos.
+        $selected_form = isset( $_GET['form_filter'] ) ? (int) $_GET['form_filter'] : 0; // Recupera el filtro de formulario recibido.
+        $current_page = isset( $_GET['ol_page'] ) ? max( 1, (int) $_GET['ol_page'] ) : 1; // Determina la página solicitada garantizando al menos 1.
+        $per_page = (int) apply_filters( 'cf7_option_limiter_per_page', 10 ); // Cantidad de elementos por página configurable.
+        $offset = ( $current_page - 1 ) * $per_page; // Calcula el desplazamiento para la consulta.
+        $rules = CF7_OptionLimiter_DB::get_limits_filtered( $selected_form, $per_page, $offset ); // Recupera las reglas de la página solicitada.
+        $total_rules = CF7_OptionLimiter_DB::count_limits( $selected_form ); // Cuenta el total para la paginación.
+        $total_pages = $per_page > 0 ? max( 1, (int) ceil( $total_rules / $per_page ) ) : 1; // Calcula el número de páginas.
+        $redirect_to = self::build_redirect_with_context( $_GET ); // Conserva el contexto en los enlaces de acción.
+
+        ob_start(); // Inicia la captura del cuerpo de la tabla.
+        include CF7_OPTION_LIMITER_DIR . 'admin/views/rules-table-body.php'; // Renderiza las filas con las variables del ámbito.
+        $tbody = ob_get_clean(); // Recupera el HTML del cuerpo de la tabla.
+
+        $pagination = ''; // Inicializa la paginación vacía cuando cabe en una sola página.
+        if ( $total_pages > 1 ) { // Comprueba si la paginación es necesaria.
+            $parts = array(); // Reúne los fragmentos de la paginación.
+            $parts[] = '<span class="displaying-num">' . esc_html( sprintf( __( '%d reglas en total', 'cf7-option-limiter' ), $total_rules ) ) . '</span>'; // Texto con el total de reglas.
+            $base_args = array( 'page' => self::MENU_SLUG ); // Argumentos base de la URL.
+            if ( $selected_form > 0 ) { // Mantiene el filtro en la paginación.
+                $base_args['form_filter'] = $selected_form; // Conserva el formulario seleccionado.
+            }
+            $base_url = add_query_arg( $base_args, admin_url( 'admin.php' ) ); // Construye la URL base.
+            if ( $current_page > 1 ) { // Enlace a la página anterior.
+                $prev_url = add_query_arg( 'ol_page', $current_page - 1, $base_url ); // Calcula la URL anterior.
+                $parts[] = '<a class="prev-page" href="' . esc_url( $prev_url ) . '" data-ol-page="' . ( $current_page - 1 ) . '">&lsaquo;</a>'; // Enlace anterior con atributo data para el JS.
+            }
+            $parts[] = '<span class="paging-input">' . esc_html( sprintf( __( 'Página %1$d de %2$d', 'cf7-option-limiter' ), $current_page, $total_pages ) ) . '</span>'; // Indicador de página.
+            if ( $current_page < $total_pages ) { // Enlace a la página siguiente.
+                $next_url = add_query_arg( 'ol_page', $current_page + 1, $base_url ); // Calcula la URL siguiente.
+                $parts[] = '<a class="next-page" href="' . esc_url( $next_url ) . '" data-ol-page="' . ( $current_page + 1 ) . '">&rsaquo;</a>'; // Enlace siguiente con atributo data para el JS.
+            }
+            $pagination = implode( ' ', $parts ); // Une los fragmentos en un solo HTML de paginación.
+        }
+
+        wp_send_json_success( // Devuelve la respuesta JSON al script de administración.
+            array(
+                'tbody'      => $tbody, // HTML del cuerpo de la tabla.
+                'pagination' => $pagination, // HTML de la paginación.
+            )
+        );
+    }
+
     protected static function render_release_form( $rule, $redirect_to ) { // Método auxiliar que encapsula la construcción del formulario de liberación.
         $rule_id = isset( $rule['id'] ) ? (int) $rule['id'] : 0; // Asegura que el identificador de la regla sea un entero válido antes de imprimirlo.
         $current_count = isset( $rule['current_count'] ) ? (int) $rule['current_count'] : 0; // Normaliza el contador actual para evaluar si queda algún uso liberable.
@@ -356,6 +381,9 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
         $nonce_field = wp_nonce_field( 'cf7_option_limiter_release', 'cf7_option_limiter_release_nonce', true, false ); // Genera el campo nonce como cadena para insertarlo manualmente dentro del formulario.
         if ( ! is_string( $nonce_field ) ) { // Comprueba que el nonce generado sea una cadena antes de añadirlo al marcado.
             $nonce_field = ''; // Evita avisos cuando el entorno de pruebas devuelve valores no textuales.
+        } else {
+            // Asegura un id HTML único por fila (HTML válido) manteniendo el name para la validación del nonce.
+            $nonce_field = str_replace( 'id="cf7_option_limiter_release_nonce"', 'id="cf7_option_limiter_release_nonce-' . (int) $rule_id . '"', $nonce_field );
         }
         $release_label = esc_attr__( 'Liberar un uso reservado manualmente', 'cf7-option-limiter' ); // Traduce el texto descriptivo que se mostrará como tooltip y etiqueta accesible.
         $button_classes = 'button button-secondary cf7-option-limiter-action-button'; // Agrupa las clases que unifican el estilo con el resto de acciones de la tabla.
@@ -387,8 +415,8 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function handle_save() { // Método que procesa la creación o actualización de una regla.
-        if ( ! current_user_can( 'manage_options' ) ) { // Comprueba permisos de usuario.
+    public static function handle_save(): void { // Método que procesa la creación o actualización de una regla.
+        if ( ! current_user_can( self::required_capability() ) ) { // Comprueba permisos de usuario.
             wp_die( esc_html__( 'Permisos insuficientes.', 'cf7-option-limiter' ) ); // Muestra error si no tiene permisos.
         }
         check_admin_referer( 'cf7_option_limiter_save', 'cf7_option_limiter_nonce' ); // Verifica el nonce para validar la petición.
@@ -421,8 +449,8 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function ajax_save_rule() { // Método que procesa las peticiones AJAX para guardar reglas sin recargar la página.
-        if ( ! current_user_can( 'manage_options' ) ) { // Comprueba que la persona usuaria tenga permisos de administración.
+    public static function ajax_save_rule(): void { // Método que procesa las peticiones AJAX para guardar reglas sin recargar la página.
+        if ( ! current_user_can( self::required_capability() ) ) { // Comprueba que la persona usuaria tenga permisos de administración.
             wp_send_json_error( array( 'message' => __( 'No tienes permisos suficientes para guardar límites.', 'cf7-option-limiter' ) ), 403 ); // Devuelve un error JSON con código 403 indicando la falta de permisos.
         }
         check_ajax_referer( 'cf7_option_limiter_ajax', 'nonce' ); // Valida el nonce específico de las peticiones AJAX antes de procesar la solicitud.
@@ -590,8 +618,8 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function handle_release() { // Método que decrementa el contador almacenado para una regla específica.
-        if ( ! current_user_can( 'manage_options' ) ) { // Comprueba que el usuario tenga permisos para modificar la configuración.
+    public static function handle_release(): void { // Método que decrementa el contador almacenado para una regla específica.
+        if ( ! current_user_can( self::required_capability() ) ) { // Comprueba que el usuario tenga permisos para modificar la configuración.
             wp_die( esc_html__( 'Permisos insuficientes.', 'cf7-option-limiter' ) ); // Detiene la ejecución mostrando un mensaje seguro cuando falta la capacidad requerida.
         }
         check_admin_referer( 'cf7_option_limiter_release', 'cf7_option_limiter_release_nonce' ); // Valida el nonce recibido para evitar peticiones forzadas desde otros sitios.
@@ -639,8 +667,8 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function handle_delete() { // Método que elimina una regla existente.
-        if ( ! current_user_can( 'manage_options' ) ) { // Verifica permisos de administración.
+    public static function handle_delete(): void { // Método que elimina una regla existente.
+        if ( ! current_user_can( self::required_capability() ) ) { // Verifica permisos de administración.
             wp_die( esc_html__( 'Permisos insuficientes.', 'cf7-option-limiter' ) ); // Detiene la ejecución si no tiene permisos.
         }
         check_admin_referer( 'cf7_option_limiter_delete', 'cf7_option_limiter_delete_nonce' ); // Verifica el nonce de borrado.
@@ -674,8 +702,8 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function handle_toggle_debug() { // Método público que alterna el modo depuración del plugin.
-        if ( ! current_user_can( 'manage_options' ) ) { // Verifica que el usuario tenga permisos suficientes.
+    public static function handle_toggle_debug(): void { // Método público que alterna el modo depuración del plugin.
+        if ( ! current_user_can( self::required_capability() ) ) { // Verifica que el usuario tenga permisos suficientes.
             wp_die( esc_html__( 'Permisos insuficientes.', 'cf7-option-limiter' ) ); // Detiene la ejecución si el usuario no puede gestionar ajustes.
         }
         check_admin_referer( 'cf7_option_limiter_toggle_debug', 'cf7_option_limiter_debug_nonce' ); // Valida el nonce recibido desde el formulario de depuración.
@@ -876,7 +904,7 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return string
     */
-    public static function get_period_label( $period ) { // Método auxiliar que convierte el periodo en texto.
+    public static function get_period_label( string $period ): string { // Método auxiliar que convierte el periodo en texto.
         switch ( $period ) { // Evalúa cada valor posible del periodo.
             case 'hour': // Cuando el periodo es por hora.
                 return __( 'Por hora', 'cf7-option-limiter' ); // Devuelve la etiqueta traducida correspondiente.
@@ -900,9 +928,9 @@ class CF7_OptionLimiter_Admin { // Declara la clase encargada del área de admin
     *
     * @return void
     */
-    public static function ajax_scan_form() { // Método que responde a las peticiones AJAX desde la interfaz administrativa.
+    public static function ajax_scan_form(): void { // Método que responde a las peticiones AJAX desde la interfaz administrativa.
         check_ajax_referer( 'cf7_option_limiter_ajax', 'nonce' ); // Valida el nonce para la petición AJAX.
-        if ( ! current_user_can( 'manage_options' ) ) { // Verifica los permisos de usuario.
+        if ( ! current_user_can( self::required_capability() ) ) { // Verifica los permisos de usuario.
             wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'cf7-option-limiter' ) ), 403 ); // Devuelve un error JSON con código 403.
         }
         $form_id = isset( $_GET['form_id'] ) ? (int) $_GET['form_id'] : 0; // Obtiene el ID del formulario a escanear.

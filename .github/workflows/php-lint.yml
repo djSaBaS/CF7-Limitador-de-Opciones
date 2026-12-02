@@ -1,0 +1,41 @@
+# Workflow de GitHub Actions para validar la sintaxis PHP del plugin.
+name: "Validación PHP"
+
+# Define los eventos que disparan el workflow.
+on:
+  # Ejecuta el flujo cuando se abre o actualiza un pull request.
+  pull_request:
+    # Limita la ejecución a la rama principal.
+    branches:
+      - main
+  # Ejecuta el flujo en cada push a la rama principal.
+  push:
+    branches:
+      - main
+
+# Conjunto de trabajos a ejecutar.
+jobs:
+  # Define un único trabajo de linting.
+  php-lint:
+    # Especifica el sistema operativo donde se ejecutará el trabajo.
+    runs-on: ubuntu-latest
+
+    # Pasos del flujo de trabajo.
+    steps:
+      # Paso para clonar el repositorio en el runner.
+      - name: "Checkout"
+        uses: actions/checkout@v4
+
+      # Paso para configurar PHP en la versión requerida.
+      - name: "Configurar PHP"
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+
+      # Paso que verifica la sintaxis de todos los archivos PHP del plugin.
+      - name: "Lint de archivos PHP"
+        run: |
+          find . -name "*.php" -print0 | xargs -0 -n1 php -l
+      - name: "Pruebas unitarias básicas"
+        run: |
+          php tests/run-tests.php
