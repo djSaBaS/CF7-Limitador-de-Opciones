@@ -103,7 +103,11 @@ Hemos incluido un documento específico con instrucciones de uso paso a paso, pr
 
 
 ## 📄 Licencia
-Este proyecto está destinado a ser utilizado exclusivamente dentro de la empresa.
+CF7 Option Limiter se distribuye bajo GPLv2 o posterior. Consulta el archivo LICENSE.
+
+## Distribución
+
+Consulta [DISTRIBUCION.md](DISTRIBUCION.md) para validar el código y generar un ZIP instalable.
 
 ## 📬 Contacto
 Autor: Juan Antonio Sánchez Plaza

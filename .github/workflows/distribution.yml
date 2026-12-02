@@ -1,0 +1,51 @@
+name: Distribution
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distribution:
+    name: Distribution policy and ZIP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Test distribution policy
+        run: python3 -m unittest discover -s tests/distribution -v
+
+      - name: Audit and build
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$REPOSITORY_PRIVATE" == "false" ]]; then
+            args+=(--public)
+          elif [[ "$REPOSITORY_PRIVATE" != "true" ]]; then
+            echo "Repository visibility unavailable"
+            exit 1
+          fi
+          python3 scripts/distribution.py audit "${args[@]}"
+          python3 scripts/distribution.py package "${args[@]}"
+
+      - name: Upload installable ZIP
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cf7-option-limiter-installable
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error
+          retention-days: 3
