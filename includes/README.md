@@ -70,7 +70,7 @@ La carpeta `includes/` contiene el núcleo lógico del plugin CF7 Option Limiter
 - `maybe_log_version_change()` — Detecta instalación/actualización.
 - `get_recent_lines()` / `get_last_error()` / `get_log_file_path()`.
 - `maybe_rotate()` — Rota el archivo al superar 1 MB.
-- `normalize_context()` / `stringify_context()` — Filtra y serializa el contexto (modo mínimo vs. depuración completa).
+- `normalize_context()` / `stringify_context()` — Filtra y serializa el contexto (lista de metadatos permitidos en ambos modos).
 
 #### `CF7_OptionLimiter_Docs` (`class-docs-page.php`)
 - `init()` / `register_docs_page()` — Añade submenú de documentación.
@@ -92,3 +92,6 @@ La carpeta `includes/` contiene el núcleo lógico del plugin CF7 Option Limiter
 7. **Logs**: cada `log()` pasa por `init()` (idempotente) y respeta el modo debug; las entradas son líneas de texto plano `clave=valor` separadas por `;`.
 
 > Las secciones **Posibles problemas** y **Posibles mejoras** de esta carpeta se encuentran centralizadas en `../correcciones.md` y `../mejoras.md` (en la raíz del repositorio), etiquetadas como `includes/`.
+
+
+`class-rate-limiter.php`: limita las peticiones públicas antes de consultar las reglas; utiliza una cuota temporal pseudonimizada con actualización serializada.

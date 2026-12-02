@@ -2289,6 +2289,21 @@ $recent_lines = CF7_OptionLimiter_Logger::get_recent_lines( 1 ); // Recupera la 
 if ( count( $recent_lines ) !== 1 || trim( $recent_lines[0] ) !== $last_line ) { // Comprueba que el método devuelva exactamente la línea esperada.
     throw new RuntimeException( 'get_recent_lines debería devolver la misma entrada almacenada más recientemente.' ); // Informa cuando la lectura no coincide con el contenido real del archivo.
 }
+// Comprueba la minimización de datos directamente en el archivo generado.
+foreach ( array( false, true ) as $debug_mode ) {
+    // Activa cada modo para comprobar que la política de privacidad no depende de la depuración.
+    CF7_OptionLimiter_Logger::set_debug_mode( $debug_mode );
+    // Registra datos sintéticos con campos sensibles y métricas permitidas.
+    CF7_OptionLimiter_Logger::log( 'limit_saved', array( 'form_id' => 9, 'option_value' => 'private@example.test', 'payload_recibido' => array( 'password' => 'secret-test-value' ), 'query' => 'private-sql-test', 'db_error' => 'private-db-test' ), true );
+    // Lee la última línea realmente escrita.
+    $safe_line = implode( '', CF7_OptionLimiter_Logger::get_recent_lines( 1 ) );
+    // Verifica que el registro conserva el identificador pero no incluye información sensible.
+    if ( strpos( $safe_line, 'form_id=9' ) === false || preg_match( '/private@example\.test|secret-test-value|private-sql-test|private-db-test/', $safe_line ) ) {
+        throw new RuntimeException( 'El registro no debe conservar información sensible en ningún modo.' );
+    }
+}
+// Restaura el modo normal después de verificar la política de privacidad.
+CF7_OptionLimiter_Logger::set_debug_mode( false );
 CF7_OptionLimiter_Logger::delete_logs(); // Elimina el archivo de log y cualquier rotación residual para comprobar la limpieza.
 if ( file_exists( $log_path ) ) { // Comprueba que el archivo haya sido eliminado correctamente.
     throw new RuntimeException( 'delete_logs debería eliminar el archivo de log cuando se invoca durante las pruebas.' ); // Lanza excepción si el archivo permanece en disco.

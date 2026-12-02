@@ -30,6 +30,8 @@ if ( ! function_exists( 'cf7_option_limiter_register_autoloader' ) ) { // Evita 
             'CF7_OptionLimiter_Repository'     => 'includes/class-repository.php',
             'CF7_OptionLimiter_PeriodResolver' => 'includes/class-period-resolver.php',
             'CF7_OptionLimiter_Logger'        => 'includes/class-logger.php',
+            // Registra la clase de control de frecuencia del endpoint público.
+            'CF7_OptionLimiter_RateLimiter'   => 'includes/class-rate-limiter.php',
             'CF7_OptionLimiter_Limiter'       => 'includes/class-limiter-handler.php',
             'CF7_OptionLimiter_Hooks'         => 'includes/hooks.php',
             'CF7_OptionLimiter_Admin'         => 'admin/class-admin-page.php',
