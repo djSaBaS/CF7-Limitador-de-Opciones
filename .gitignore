@@ -18,3 +18,7 @@ Thumbs.db
 
 # Cache de PHPUnit (resultados de test locales)
 .phpunit.cache/
+
+# Paquetes generados y caché de Python
+dist/
+__pycache__/
